@@ -1,0 +1,390 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Pengaturan Akun Guru - CBT SRT 68 (SMP Kelas 8B)</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <link rel="stylesheet" href="shared-cbt.css">
+  <style>
+    .profile-preview-box {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      padding: 1.5rem 1rem;
+      background: linear-gradient(180deg, #fdf2f8 0%, #ffffff 100%);
+      border: 1.5px dashed #f472b6;
+      border-radius: 14px;
+      margin-bottom: 1rem;
+    }
+    .profile-avatar-large {
+      width: 124px;
+      height: 124px;
+      border-radius: 999px;
+      object-fit: cover;
+      border: 4px solid #db2777;
+      box-shadow: 0 10px 24px rgba(219, 39, 119, 0.22);
+      background: #831843;
+      color: #ffffff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 2.3rem;
+      font-weight: 800;
+      margin-bottom: 0.85rem;
+    }
+    .info-summary-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 0.5rem;
+      font-size: 0.86rem;
+    }
+    .info-summary-table td {
+      padding: 0.55rem 0.65rem;
+      border-bottom: 1px solid #fce7f3;
+      vertical-align: top;
+    }
+    .info-summary-table td:first-child {
+      width: 38%;
+      font-weight: 700;
+      color: #831843;
+    }
+  </style>
+</head>
+<body>
+
+<nav class="top-nav">
+  <a href="2-bank-soal.html" class="brand"><span><i class="fa-solid fa-desktop" style="margin-right:6px;color:#f472b6;"></i>CBT SRT 68 Luwu Utara</span> <span>SMP8B</span></a>
+  <div class="nav-links"></div>
+</nav>
+
+<div class="container">
+  <div class="header-banner">
+    <div>
+      <h1><i class="fa-solid fa-user-gear" style="margin-right:8px;"></i>Pengaturan Profil &amp; Keamanan Akun Guru</h1>
+      <p id="settingsBannerSubtitle">Perbarui foto profil dan ubah kata sandi (password) akun login Anda secara mandiri.</p>
+    </div>
+    <div style="display:flex; gap:0.5rem; flex-wrap:wrap;">
+      <a href="2-bank-soal.html" class="btn btn-outline" style="background:#fff; color:#831843;">
+        <i class="fa-solid fa-arrow-left"></i> Kembali ke Bank Soal
+      </a>
+    </div>
+  </div>
+
+  <div id="nonGuruWarning" class="alert alert-warn" style="display:none;">
+    <strong><i class="fa-solid fa-triangle-exclamation"></i> Mode Pratinjau Pengaturan Guru:</strong>
+    Anda saat ini tidak login sebagai akun <strong>Guru</strong>. Silakan masuk melalui <a href="index.html" style="font-weight:700; color:#92400e;">Portal Login Utama</a> menggunakan akun Guru untuk mengelola profil dan password Anda.
+  </div>
+
+  <div class="grid-2" id="guruSettingsMainGrid" style="align-items:start;">
+    <!-- KOLOM KIRI: GANTI FOTO PROFIL & IDENTITAS -->
+    <div class="card">
+      <div class="card-title">
+        <span><i class="fa-solid fa-camera-retro" style="color:var(--primary); margin-right:6px;"></i>Foto Profil &amp; Identitas Guru</span>
+        <span class="badge badge-blue">Profil Aktif</span>
+      </div>
+
+      <div class="profile-preview-box">
+        <div id="avatarPreviewContainer"></div>
+        <div style="font-weight:800; font-size:1.05rem; color:#500724;" id="dispGuruName">-</div>
+        <div style="font-size:0.82rem; color:var(--muted); margin-top:2px;" id="dispGuruUsername">NIP / Username: -</div>
+      </div>
+
+      <div class="form-group">
+        <label for="inputGuruPhoto"><i class="fa-solid fa-image" style="margin-right:5px;"></i>Pilih File Foto Profil Baru (JPG / PNG / WEBP)</label>
+        <input type="file" id="inputGuruPhoto" accept="image/png,image/jpeg,image/webp" onchange="previewSelectedGuruPhoto(event)" style="background:#fff; padding:0.5rem;">
+        <small style="display:block; margin-top:0.35rem; color:var(--muted);">
+          Foto akan otomatis dioptimalkan ke ukuran persegi (256&times;256 px) agar ringan dan tampil tajam di menu sebelah kiri.
+        </small>
+      </div>
+
+      <div style="display:flex; gap:0.6rem; flex-wrap:wrap; margin-bottom:1.15rem;">
+        <button type="button" class="btn btn-primary" onclick="saveGuruProfilePhoto()">
+          <i class="fa-solid fa-floppy-disk"></i> Simpan Foto Profil
+        </button>
+        <button type="button" class="btn btn-outline" onclick="resetGuruProfilePhoto()">
+          <i class="fa-solid fa-trash-can"></i> Hapus Foto
+        </button>
+      </div>
+
+      <div style="border-top:1px solid var(--border); padding-top:0.85rem;">
+        <div style="font-size:0.82rem; font-weight:700; color:#500724; margin-bottom:0.4rem;">
+          <i class="fa-solid fa-id-card" style="margin-right:5px;"></i>Informasi Tugas Mengajar (Dari Administrator)
+        </div>
+        <table class="info-summary-table">
+          <tr>
+            <td>NIP / Username</td>
+            <td id="infoGuruUser">-</td>
+          </tr>
+          <tr>
+            <td>Nama Lengkap</td>
+            <td id="infoGuruName">-</td>
+          </tr>
+          <tr>
+            <td>Mata Pelajaran</td>
+            <td id="infoGuruMapel">-</td>
+          </tr>
+          <tr>
+            <td>Kelas Mengajar</td>
+            <td id="infoGuruJenjang">-</td>
+          </tr>
+        </table>
+      </div>
+    </div>
+
+    <!-- KOLOM KANAN: UBAH PASSWORD LOGIN GURU -->
+    <div class="card">
+      <div class="card-title">
+        <span><i class="fa-solid fa-key" style="color:var(--primary); margin-right:6px;"></i>Ubah Password Login</span>
+        <span class="badge badge-amber">Keamanan Akun</span>
+      </div>
+
+      <div class="alert alert-info" style="font-size:0.83rem;">
+        <strong>Tips Keamanan:</strong> Gunakan kombinasi huruf dan angka yang mudah Anda ingat namun tidak mudah ditebak peserta ujian. Klik ikon <strong>mata</strong> di sebelah kanan kolom untuk memeriksa ketikan password.
+      </div>
+
+      <form id="formChangeGuruPassword" onsubmit="handleChangeGuruPassword(event)">
+        <div class="form-group">
+          <label for="oldGuruPassword">Password Saat Ini (Lama) *</label>
+          <div class="password-field-wrap">
+            <input type="password" id="oldGuruPassword" required placeholder="Masukkan password lama Anda">
+            <button type="button" class="password-toggle-btn" onclick="togglePasswordVisibility('oldGuruPassword', this)" title="Lihat password" aria-label="Lihat password">
+              <i class="fa-solid fa-eye"></i>
+            </button>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="newGuruPassword">Password Baru *</label>
+          <div class="password-field-wrap">
+            <input type="password" id="newGuruPassword" required minlength="3" placeholder="Masukkan password baru (minimal 3 karakter)">
+            <button type="button" class="password-toggle-btn" onclick="togglePasswordVisibility('newGuruPassword', this)" title="Lihat password" aria-label="Lihat password">
+              <i class="fa-solid fa-eye"></i>
+            </button>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="confirmGuruPassword">Konfirmasi Password Baru *</label>
+          <div class="password-field-wrap">
+            <input type="password" id="confirmGuruPassword" required minlength="3" placeholder="Ketik ulang password baru">
+            <button type="button" class="password-toggle-btn" onclick="togglePasswordVisibility('confirmGuruPassword', this)" title="Lihat password" aria-label="Lihat password">
+              <i class="fa-solid fa-eye"></i>
+            </button>
+          </div>
+        </div>
+
+        <div style="display:flex; gap:0.6rem; flex-wrap:wrap; margin-top:1.1rem; padding-top:0.9rem; border-top:1px solid var(--border);">
+          <button type="submit" class="btn btn-success" style="padding:0.65rem 1.25rem;">
+            <i class="fa-solid fa-shield-check"></i> Simpan Password Baru
+          </button>
+          <button type="reset" class="btn btn-outline">Reset Form</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<script src="shared-cbt.js"></script>
+<script>
+  let pendingPhotoDataUrl = null;
+
+  function getActiveGuruAccount() {
+    const auth = getStaffAuth();
+    if (!auth) return null;
+    const db = getDB();
+    const userObj = (db.users || []).find(u => u.id === auth.id || u.username === auth.username);
+    return { auth, userObj };
+  }
+
+  function renderAvatarBox(photoSrc, fullName) {
+    const container = document.getElementById('avatarPreviewContainer');
+    if (!container) return;
+    if (photoSrc) {
+      container.innerHTML = `<img src="${photoSrc}" alt="Foto Profil ${fullName}" class="profile-avatar-large">`;
+    } else {
+      const initials = (fullName || 'GR')
+        .split(/\s+/)
+        .filter(Boolean)
+        .slice(0, 2)
+        .map(w => w[0].toUpperCase())
+        .join('');
+      container.innerHTML = `<div class="profile-avatar-large">${initials || '<i class="fa-solid fa-user-tie"></i>'}</div>`;
+    }
+  }
+
+  function renderGuruSettingsPage() {
+    const data = getActiveGuruAccount();
+    if (!data || data.auth.role !== 'Guru') {
+      document.getElementById('nonGuruWarning').style.display = 'block';
+      document.getElementById('guruSettingsMainGrid').style.opacity = '0.55';
+      document.getElementById('guruSettingsMainGrid').style.pointerEvents = 'none';
+      return;
+    }
+
+    document.getElementById('nonGuruWarning').style.display = 'none';
+    document.getElementById('guruSettingsMainGrid').style.opacity = '1';
+    document.getElementById('guruSettingsMainGrid').style.pointerEvents = 'auto';
+
+    const { auth, userObj } = data;
+    const name = (userObj && userObj.name) || auth.name || '-';
+    const username = (userObj && userObj.username) || auth.username || '-';
+    const mapels = parseSubjectsString((userObj && userObj.kelas) || auth.subject);
+    const jenjang = parseSubjectsString((userObj && userObj.idKelas) || auth.idKelas);
+    const savedPhotos = getSavedUserPhotosMap();
+    const currentPhoto = pendingPhotoDataUrl !== null
+      ? pendingPhotoDataUrl
+      : ((userObj && userObj.photoUrl) || auth.photoUrl || savedPhotos[username] || '');
+
+    document.getElementById('settingsBannerSubtitle').textContent =
+      `Panel Pengaturan Mandiri (${name}) — Ubah foto profil dan kata sandi akun Anda.`;
+    document.getElementById('dispGuruName').textContent = name;
+    document.getElementById('dispGuruUsername').textContent = `NIP / Username: ${username}`;
+    document.getElementById('infoGuruUser').innerHTML = `<strong>${username}</strong>`;
+    document.getElementById('infoGuruName').textContent = name;
+    document.getElementById('infoGuruMapel').innerHTML = mapels.length > 0
+      ? mapels.map(m => `<span class="badge badge-blue" style="margin:2px 4px 2px 0;">${m}</span>`).join('')
+      : '-';
+    document.getElementById('infoGuruJenjang').innerHTML = jenjang.length > 0
+      ? jenjang.map(j => `<span class="badge badge-green" style="margin:2px 4px 2px 0;">${j}</span>`).join('')
+      : '-';
+
+    renderAvatarBox(currentPhoto, name);
+  }
+
+  function previewSelectedGuruPhoto(event) {
+    const file = event.target.files && event.target.files[0];
+    if (!file) return;
+    if (!file.type.startsWith('image/')) {
+      event.target.value = '';
+      return showCBTNotification('error', 'Format Tidak Didukung', 'Pilih file gambar berformat JPG, PNG, atau WEBP.');
+    }
+
+    const reader = new FileReader();
+    reader.onload = function(e) {
+      const img = new Image();
+      img.onload = function() {
+        const size = 256;
+        const canvas = document.createElement('canvas');
+        canvas.width = size;
+        canvas.height = size;
+        const ctx = canvas.getContext('2d');
+
+        // Center-crop persegi otomatis agar proporsional
+        const minSide = Math.min(img.width, img.height);
+        const sx = (img.width - minSide) / 2;
+        const sy = (img.height - minSide) / 2;
+        ctx.drawImage(img, sx, sy, minSide, minSide, 0, 0, size, size);
+
+        pendingPhotoDataUrl = canvas.toDataURL('image/jpeg', 0.85);
+        const data = getActiveGuruAccount();
+        const fullName = data ? ((data.userObj && data.userObj.name) || data.auth.name) : 'Guru';
+        renderAvatarBox(pendingPhotoDataUrl, fullName);
+        showCBTNotification('info', 'Pratinjau Siap', 'Klik tombol "Simpan Foto Profil" untuk menerapkan foto baru Anda.');
+      };
+      img.src = e.target.result;
+    };
+    reader.readAsDataURL(file);
+  }
+
+  function saveGuruProfilePhoto() {
+    const data = getActiveGuruAccount();
+    if (!data || data.auth.role !== 'Guru') return;
+    if (!pendingPhotoDataUrl) {
+      return showCBTNotification('warning', 'Belum Ada Foto Baru', 'Silakan pilih file gambar terlebih dahulu sebelum menyimpan.');
+    }
+
+    const db = getDB();
+    const { auth } = data;
+    const idx = (db.users || []).findIndex(u => u.id === auth.id || u.username === auth.username);
+    if (idx >= 0) {
+      db.users[idx].photoUrl = pendingPhotoDataUrl;
+    }
+    setSavedUserPhoto(auth.username, pendingPhotoDataUrl);
+
+    auth.photoUrl = pendingPhotoDataUrl;
+    sessionStorage.setItem('CBT_STAFF_AUTH', JSON.stringify(auth));
+
+    saveDB(db);
+    pendingPhotoDataUrl = null;
+    document.getElementById('inputGuruPhoto').value = '';
+    applyRoleNavigation('7-pengaturan-guru.html');
+    renderGuruSettingsPage();
+    showCBTNotification('success', 'Foto Profil Diperbarui', 'Foto profil baru Anda telah disimpan dan tampil di menu sebelah kiri.');
+  }
+
+  async function resetGuruProfilePhoto() {
+    const data = getActiveGuruAccount();
+    if (!data || data.auth.role !== 'Guru') return;
+    const ok = await showCBTConfirm({
+      type: 'warning',
+      title: 'Hapus Foto Profil?',
+      message: 'Foto profil Anda akan dikembalikan ke ikon inisial standar.',
+      confirmText: 'Ya, Hapus Foto',
+      cancelText: 'Batal'
+    });
+    if (!ok) return;
+
+    const db = getDB();
+    const { auth } = data;
+    const idx = (db.users || []).findIndex(u => u.id === auth.id || u.username === auth.username);
+    if (idx >= 0) {
+      db.users[idx].photoUrl = '';
+    }
+    setSavedUserPhoto(auth.username, '');
+
+    auth.photoUrl = '';
+    sessionStorage.setItem('CBT_STAFF_AUTH', JSON.stringify(auth));
+
+    pendingPhotoDataUrl = null;
+    document.getElementById('inputGuruPhoto').value = '';
+    saveDB(db);
+    applyRoleNavigation('7-pengaturan-guru.html');
+    renderGuruSettingsPage();
+    showCBTNotification('info', 'Foto Profil Direset', 'Foto profil dikembalikan ke tampilan awal.');
+  }
+
+  function handleChangeGuruPassword(e) {
+    e.preventDefault();
+    const data = getActiveGuruAccount();
+    if (!data || data.auth.role !== 'Guru') return;
+
+    const oldPass = document.getElementById('oldGuruPassword').value.trim();
+    const newPass = document.getElementById('newGuruPassword').value.trim();
+    const confirmPass = document.getElementById('confirmGuruPassword').value.trim();
+
+    const db = getDB();
+    const { auth } = data;
+    const idx = (db.users || []).findIndex(u => u.id === auth.id || u.username === auth.username);
+    if (idx < 0) {
+      return showCBTNotification('error', 'Akun Tidak Ditemukan', 'Data akun guru tidak ditemukan di database.');
+    }
+
+    if (db.users[idx].password !== oldPass) {
+      return showCBTNotification('error', 'Password Lama Salah', 'Password saat ini yang Anda masukkan tidak sesuai.');
+    }
+    if (newPass.length < 3) {
+      return showCBTNotification('warning', 'Password Terlalu Pendek', 'Password baru minimal terdiri dari 3 karakter.');
+    }
+    if (newPass !== confirmPass) {
+      return showCBTNotification('error', 'Konfirmasi Tidak Cocok', 'Password baru dan konfirmasi password baru harus sama.');
+    }
+
+    db.users[idx].password = newPass;
+    saveDB(db);
+    document.getElementById('formChangeGuruPassword').reset();
+    showCBTNotification('success', 'Password Berhasil Diubah', 'Gunakan password baru Anda saat login berikutnya ke portal CBT.');
+  }
+
+  document.addEventListener('DOMContentLoaded', () => {
+    applyRoleNavigation('7-pengaturan-guru.html');
+    renderGuruSettingsPage();
+    syncFromMySQL(() => {
+      applyRoleNavigation('7-pengaturan-guru.html');
+      renderGuruSettingsPage();
+    });
+  });
+</script>
+</body>
+</html>

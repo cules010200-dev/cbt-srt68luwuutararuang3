@@ -1,0 +1,1606 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>2B. Buat Soal & Bank Soal Digital - CBT SRT 68 (SMP Kelas 8B)</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <link rel="stylesheet" href="shared-cbt.css">
+  <style>
+    .module-subnav {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 0.65rem 0.9rem;
+      margin-bottom: 1.25rem;
+      box-shadow: 0 1px 4px rgba(0,0,0,0.04);
+    }
+    .module-subnav-links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      align-items: center;
+    }
+    .module-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.55rem 1rem;
+      border-radius: 9px;
+      font-weight: 700;
+      font-size: 0.85rem;
+      text-decoration: none;
+      border: 1px solid #f9a8d4;
+      background: #fff5f9;
+      color: #831843;
+      transition: all 0.18s ease;
+    }
+    .module-pill:hover {
+      background: #fce7f3;
+      border-color: var(--primary);
+    }
+    .module-pill.active {
+      background: linear-gradient(135deg, #db2777 0%, #be185d 100%);
+      color: #ffffff;
+      border-color: var(--primary);
+      box-shadow: 0 3px 10px rgba(219, 39, 119, 0.25);
+    }
+    .pill-badge {
+      padding: 1px 8px;
+      border-radius: 999px;
+      font-size: 0.74rem;
+      font-weight: 800;
+      background: rgba(255,255,255,0.24);
+      color: inherit;
+    }
+    .module-pill:not(.active) .pill-badge {
+      background: #fce7f3;
+      color: #9d174d;
+    }
+    .preview-live-box {
+      background: #fff5f9;
+      border: 1px dashed #ec4899;
+      border-radius: 10px;
+      padding: 0.75rem 0.95rem;
+      margin-top: 0.5rem;
+      font-size: 0.92rem;
+    }
+  </style>
+</head>
+<body>
+
+<nav class="top-nav">
+  <a href="1-manajemen-data-pengguna.html" class="brand"><span><i class="fa-solid fa-desktop" style="margin-right:6px;color:#f472b6;"></i>CBT SRT 68 Luwu Utara</span> <span>SMP8B</span></a>
+  <div class="nav-links"></div>
+</nav>
+
+<div class="container">
+  <div class="header-banner">
+    <div>
+      <h1>Modul 2B: Buat Soal &amp; Bank Soal Digital</h1>
+      <p id="guruBannerSubtitle">Editor soal bergaya Word dengan rumus matematika, upload gambar materi, dan impor massal (.DOCX).</p>
+    </div>
+    <div style="display:flex; gap:0.5rem; align-items:center; flex-wrap:wrap;">
+      <span class="badge badge-blue" style="font-size:0.88rem; padding:0.5rem 0.9rem;" id="activeMapelBadge">Mapel Aktif Ujian: -</span>
+      <span class="badge badge-amber" style="font-size:0.88rem; padding:0.5rem 0.9rem;" id="totalBobotBadge">Total Bobot: 0 Poin</span>
+      <a href="5-penilaian-analisis.html" id="btnShortcutRekapMapel" class="btn btn-success btn-sm" style="padding:0.5rem 0.9rem;">Rekap Nilai Mapel &rarr;</a>
+    </div>
+  </div>
+
+  <!-- SUB-MENU TERHUBUNG ANTARA INPUT MAPEL & BUAT SOAL -->
+  <div class="module-subnav">
+    <div class="module-subnav-links">
+      <a href="2a-mata-pelajaran.html" class="module-pill">
+        <i class="fa-solid fa-book-bookmark"></i>
+        <span>1. Input &amp; Kelola Mata Pelajaran</span>
+        <span class="pill-badge" id="navMapelCount">0</span>
+      </a>
+      <a href="2-bank-soal.html" class="module-pill active">
+        <i class="fa-solid fa-file-circle-question"></i>
+        <span>2. Buat Soal &amp; Bank Soal</span>
+        <span class="pill-badge" id="navSoalCount">0</span>
+      </a>
+    </div>
+    <div style="display:flex; gap:0.5rem; align-items:center; flex-wrap:wrap;">
+      <a href="2a-mata-pelajaran.html" class="btn btn-outline btn-sm" style="border-color:var(--primary); color:var(--primary);">
+        <i class="fa-solid fa-folder-plus"></i> + Input Mapel Baru
+      </a>
+    </div>
+  </div>
+
+  <div class="grid-2" style="grid-template-columns: minmax(430px, 1.25fr) minmax(340px, 1fr);">
+    <!-- FORM BUAT / EDIT SOAL BERGAYA WORD -->
+    <div class="card" id="questionFormCard">
+      <div class="card-title">
+        <span><i class="fa-solid fa-pen-to-square" style="color:var(--primary); margin-right:6px;"></i><span id="formEditorTitle">Buat Butir Soal Baru (Editor Word &amp; Matematika)</span></span>
+        <div style="display:flex; gap:0.4rem; align-items:center;">
+          <button type="button" id="btnCancelEdit" class="btn btn-sm btn-outline" style="display:none;" onclick="cancelEditQuestion()">Batal Edit</button>
+          <span class="badge badge-green" id="selectedFormMapelBadge">Mapel: -</span>
+        </div>
+      </div>
+
+      <form id="questionForm" onsubmit="saveQuestionSubmit(event)">
+        <input type="hidden" id="editingQuestionId" value="">
+
+        <div class="form-group">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.35rem;">
+            <label style="margin-bottom:0;">Pilih Mata Pelajaran Soal <span style="color:var(--danger);">*</span></label>
+            <a href="2a-mata-pelajaran.html" style="font-size:0.78rem; font-weight:700; color:var(--primary); text-decoration:none;">
+              <i class="fa-solid fa-plus-circle"></i> Tambah Mapel Baru
+            </a>
+          </div>
+          <select id="qSubject" required onchange="onFormSubjectChange()"></select>
+        </div>
+
+        <div class="grid-2">
+          <div class="form-group">
+            <label>Tipe Soal</label>
+            <select id="qType" onchange="toggleQuestionFields()">
+              <option value="PG">Pilihan Ganda (PG)</option>
+              <option value="PGK">Pilihan Ganda Kompleks (PGK - Multi Jawaban)</option>
+              <option value="BS">Benar / Salah</option>
+              <option value="ISIAN">Jawaban Singkat</option>
+              <option value="JODOH">Menjodohkan</option>
+              <option value="ESAI">Esai / Uraian</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Bobot Nilai</label>
+            <input type="number" id="qWeight" value="10" min="1" max="100" required>
+          </div>
+        </div>
+
+        <!-- EDITOR NASKAH SOAL BERGAYA MICROSOFT WORD + EQUATION MATEMATIKA -->
+        <div class="form-group">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.35rem; flex-wrap:wrap; gap:0.25rem;">
+            <label id="naskahEditorLabel" style="margin-bottom:0;"><i class="fa-solid fa-file-lines" style="color:var(--primary);"></i> Naskah Soal (Editor Teks Standar) <span style="color:var(--danger);">*</span></label>
+            <span id="naskahEditorHint" style="font-size:0.74rem; color:var(--muted);">Mendukung Bold, Italic, Underline, Daftar, Tabel &amp; Sisipkan Gambar</span>
+          </div>
+
+          <div class="word-editor-shell">
+            <!-- RIBBON TOOLBAR SEPERTI WORD -->
+            <div class="word-ribbon">
+              <!-- Baris 1: Format Teks & Paragraf Word -->
+              <div class="word-ribbon-row">
+                <button type="button" class="word-btn" title="Tebal / Bold (Ctrl+B)" onmousedown="event.preventDefault(); execWordCmd('bold')"><i class="fa-solid fa-bold"></i></button>
+                <button type="button" class="word-btn" title="Miring / Italic (Ctrl+I)" onmousedown="event.preventDefault(); execWordCmd('italic')"><i class="fa-solid fa-italic"></i></button>
+                <button type="button" class="word-btn" title="Garis Bawah / Underline (Ctrl+U)" onmousedown="event.preventDefault(); execWordCmd('underline')"><i class="fa-solid fa-underline"></i></button>
+                <button type="button" class="word-btn" title="Coret / Strikethrough" onmousedown="event.preventDefault(); execWordCmd('strikeThrough')"><i class="fa-solid fa-strikethrough"></i></button>
+
+                <span class="word-sep math-only-el"></span>
+
+                <button type="button" class="word-btn math-tpl math-only-el" title="Pangkat / Superscript (contoh: x²)" onmousedown="event.preventDefault(); execWordCmd('superscript')">x<sup>2</sup></button>
+                <button type="button" class="word-btn math-tpl math-only-el" title="Indeks Bawah / Subscript (contoh: H₂O)" onmousedown="event.preventDefault(); execWordCmd('subscript')">x<sub>2</sub></button>
+
+                <span class="word-sep"></span>
+
+                <button type="button" class="word-btn" title="Rata Kiri" onmousedown="event.preventDefault(); execWordCmd('justifyLeft')"><i class="fa-solid fa-align-left"></i></button>
+                <button type="button" class="word-btn" title="Rata Tengah" onmousedown="event.preventDefault(); execWordCmd('justifyCenter')"><i class="fa-solid fa-align-center"></i></button>
+                <button type="button" class="word-btn" title="Rata Kanan" onmousedown="event.preventDefault(); execWordCmd('justifyRight')"><i class="fa-solid fa-align-right"></i></button>
+                <button type="button" class="word-btn" title="Daftar Poin (Bullet)" onmousedown="event.preventDefault(); execWordCmd('insertUnorderedList')"><i class="fa-solid fa-list-ul"></i></button>
+                <button type="button" class="word-btn" title="Daftar Bernomor" onmousedown="event.preventDefault(); execWordCmd('insertOrderedList')"><i class="fa-solid fa-list-ol"></i></button>
+
+                <span class="word-sep"></span>
+
+                <button type="button" class="word-btn" title="Sisipkan Tabel (3x2)" onmousedown="event.preventDefault(); insertWordTable()"><i class="fa-solid fa-table"></i> Tabel</button>
+                <button type="button" class="word-btn" style="border-color:#f472b6; background:#fdf2f8; color:#9d174d;" title="Sisipkan Gambar Tepat di Posisi Kursor Soal" onmousedown="event.preventDefault(); triggerInlineImageUpload()"><i class="fa-solid fa-image"></i> Sisipkan Gambar</button>
+                <button type="button" class="word-btn" title="Sisipkan Gambar dari Tautan URL di Posisi Kursor" onmousedown="event.preventDefault(); insertInlineEditorImageByUrl()"><i class="fa-solid fa-link"></i> Gambar URL</button>
+                <button type="button" class="word-btn" title="Hapus Format Teks" onmousedown="event.preventDefault(); execWordCmd('removeFormat')"><i class="fa-solid fa-eraser"></i></button>
+                <input type="file" id="inlineEditorImgInput" accept="image/*" style="display:none;" onchange="insertInlineEditorImage(event)">
+              </div>
+
+              <!-- Baris 2: Tombol Rumus Matematika Instan (Equation) -->
+              <div class="word-ribbon-row math-only-el" id="mathRibbonEquation">
+                <span style="font-size:0.74rem; font-weight:800; color:#9d174d; margin-right:2px;"><i class="fa-solid fa-square-root-variable"></i> Rumus:</span>
+                <button type="button" class="word-btn math-tpl" title="Sisipkan Pecahan Vertikal (a/b)" onmousedown="event.preventDefault(); insertMathTemplate('frac')">a&frasl;b Pecahan</button>
+                <button type="button" class="word-btn math-tpl" title="Sisipkan Pecahan Campuran" onmousedown="event.preventDefault(); insertMathTemplate('mixed')">c a&frasl;b</button>
+                <button type="button" class="word-btn math-tpl" title="Sisipkan Akar Kuadrat" onmousedown="event.preventDefault(); insertMathTemplate('sqrt')">&radic;x Akar</button>
+                <button type="button" class="word-btn math-tpl" title="Sisipkan Akar Pangkat n" onmousedown="event.preventDefault(); insertMathTemplate('nthroot')"><sup>n</sup>&radic;x</button>
+                <button type="button" class="word-btn math-tpl" title="Sisipkan Pangkat (x^n)" onmousedown="event.preventDefault(); insertMathTemplate('pow')">x<sup>n</sup></button>
+                <button type="button" class="word-btn math-tpl" title="Sisipkan Sigma" onmousedown="event.preventDefault(); insertMathTemplate('sigma')">&Sigma;</button>
+                <button type="button" class="word-btn math-tpl" title="Sisipkan Integral" onmousedown="event.preventDefault(); insertMathTemplate('int')">&int;</button>
+                <button type="button" class="word-btn math-tpl" title="Sisipkan Limit" onmousedown="event.preventDefault(); insertMathTemplate('lim')">lim</button>
+              </div>
+
+              <!-- Baris 3: Palet Simbol Matematika & Sains -->
+              <div class="math-palette-bar math-only-el" id="mathRibbonPalette">
+                <div class="math-cat-tabs">
+                  <button type="button" class="math-cat-btn active" onclick="switchSymbolCategory('dasar', this)">Dasar &amp; Aljabar</button>
+                  <button type="button" class="math-cat-btn" onclick="switchSymbolCategory('geometri', this)">Geometri &amp; Sudut</button>
+                  <button type="button" class="math-cat-btn" onclick="switchSymbolCategory('himpunan', this)">Himpunan &amp; Logika</button>
+                  <button type="button" class="math-cat-btn" onclick="switchSymbolCategory('yunani', this)">Yunani &amp; Fisika/Kimia</button>
+                </div>
+                <div class="math-symbols-grid" id="mathSymbolsGrid"></div>
+              </div>
+            </div>
+
+            <!-- LEMBAR KETIK SOAL SEPERTI HALAMAN WORD -->
+            <div class="word-page-canvas">
+              <div id="qTextEditor"
+                   class="word-editable-area"
+                   contenteditable="true"
+                   data-placeholder="Letakkan kursor di bagian mana saja pada soal (awal, tengah, atau akhir), lalu klik 'Sisipkan Gambar', seret file gambar, atau tempel (Ctrl+V)."
+                   oninput="saveEditorSelection(); updateLivePreview();"
+                   onkeyup="saveEditorSelection()"
+                   onmouseup="saveEditorSelection()"
+                   onclick="handleEditorClick(event)"
+                   onpaste="handleEditorPaste(event)"
+                   ondragover="event.preventDefault(); this.style.background='#fdf2f8';"
+                   ondragleave="this.style.background='#ffffff';"
+                   ondrop="handleEditorDrop(event)"></div>
+            </div>
+          </div>
+
+          <!-- TOOLBAR PENGATURAN POSISI & UKURAN GAMBAR YANG DIPILIH DI DALAM SOAL -->
+          <div id="inlineImgControlBar" class="img-floating-toolbar">
+            <span style="font-weight:800; color:#9d174d;"><i class="fa-solid fa-up-down-left-right"></i> Posisi Gambar:</span>
+            <button type="button" class="word-btn" onclick="setSelectedInlineImgAlign('inline')" title="Sebaris di tengah kalimat"><i class="fa-solid fa-grip-lines"></i> Sebaris Teks</button>
+            <button type="button" class="word-btn" onclick="setSelectedInlineImgAlign('center')" title="Tengah baris (Center)"><i class="fa-solid fa-align-center"></i> Tengah</button>
+            <button type="button" class="word-btn" onclick="setSelectedInlineImgAlign('left')" title="Rata Kiri"><i class="fa-solid fa-align-left"></i> Kiri</button>
+            <button type="button" class="word-btn" onclick="setSelectedInlineImgAlign('right')" title="Rata Kanan"><i class="fa-solid fa-align-right"></i> Kanan</button>
+            <span class="word-sep"></span>
+            <span style="font-weight:700; color:#831843;">Ukuran:</span>
+            <button type="button" class="word-btn" onclick="setSelectedInlineImgSize('140px')">Kecil</button>
+            <button type="button" class="word-btn" onclick="setSelectedInlineImgSize('240px')">Sedang</button>
+            <button type="button" class="word-btn" onclick="setSelectedInlineImgSize('380px')">Besar</button>
+            <button type="button" class="word-btn" onclick="setSelectedInlineImgSize('100%')">Penuh</button>
+            <span class="word-sep"></span>
+            <button type="button" class="word-btn" style="color:#dc2626; border-color:#fca5a5;" onclick="removeSelectedInlineImg()" title="Hapus gambar ini"><i class="fa-solid fa-trash"></i> Hapus</button>
+          </div>
+
+          <!-- PRATINJAU TAMPILAN SOAL DI LAYAR SISWA -->
+          <div class="preview-live-box">
+            <div style="font-size:0.74rem; font-weight:800; color:#9d174d; margin-bottom:0.25rem;">
+              <i class="fa-solid fa-eye"></i> Pratinjau Tampilan Soal di Layar Peserta:
+            </div>
+            <div id="liveQuestionPreview" class="cbt-rich-content" style="color:#1e293b;">
+              <span style="color:#94a3b8; font-style:italic;">Belum ada teks soal...</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- INPUTAN GAMBAR / MEDIA MATERI SOAL -->
+        <div class="form-group">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.35rem;">
+            <label style="margin-bottom:0;"><i class="fa-solid fa-image" style="color:var(--primary);"></i> Gambar Materi / Ilustrasi Soal (Opsional)</label>
+            <select id="qMediaType" style="width:auto; padding:0.25rem 0.6rem; font-size:0.8rem;" onchange="onMediaTypeChange()">
+              <option value="none">Tanpa Gambar / Media</option>
+              <option value="image" selected>Gambar Materi (Upload / Paste / URL)</option>
+              <option value="audio">Audio Listening (URL MP3)</option>
+              <option value="video">Video Pembelajaran (URL MP4)</option>
+            </select>
+          </div>
+
+          <!-- PANEL UPLOAD GAMBAR MATERI -->
+          <div id="imageUploadPanel">
+            <div id="imgDropzone"
+                 class="img-dropzone"
+                 onclick="document.getElementById('qImageFile').click()"
+                 ondragover="event.preventDefault(); this.classList.add('dragover');"
+                 ondragleave="this.classList.remove('dragover');"
+                 ondrop="handleImageDrop(event)">
+              <i class="fa-solid fa-cloud-arrow-up" style="font-size:1.55rem; color:var(--primary); margin-bottom:0.3rem;"></i>
+              <div style="font-weight:700; font-size:0.85rem; color:#831843;">Klik untuk Pilih Gambar dari Komputer/HP atau Seret File ke Sini</div>
+              <div style="font-size:0.75rem; color:var(--muted); margin-top:2px;">Format JPG, PNG, WebP, GIF, SVG • Otomatis dikompresi agar cepat dimuat 100+ komputer</div>
+              <input type="file" id="qImageFile" accept="image/*" style="display:none;" onchange="handleImageFileSelect(event)">
+            </div>
+
+            <div style="display:flex; gap:0.5rem; margin-top:0.45rem; align-items:center;">
+              <input type="text" id="qMediaUrl" placeholder="Atau tempel tautan URL gambar (https://...) jika dari internet" oninput="onMediaUrlInput()" style="font-size:0.82rem;">
+              <button type="button" id="btnRemoveMedia" class="btn btn-danger btn-sm" style="display:none; white-space:nowrap;" onclick="clearQuestionMedia()">
+                <i class="fa-solid fa-trash"></i> Hapus Gambar
+              </button>
+            </div>
+
+            <div id="mediaPreviewWrap" style="display:none;">
+              <div class="img-preview-card">
+                <img id="mediaPreviewImg" src="" alt="Pratinjau Gambar Soal">
+                <div id="mediaPreviewInfo" style="font-size:0.72rem; color:var(--muted); margin-top:4px; text-align:center;"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- PANEL URL AUDIO / VIDEO -->
+          <div id="avUrlPanel" style="display:none;">
+            <input type="text" id="qAvUrl" placeholder="Masukkan URL file MP3 / MP4 (https://...)" oninput="document.getElementById('qMediaUrl').value = this.value;">
+          </div>
+        </div>
+
+        <!-- OPSI PILIHAN GANDA (MENDUKUNG RUMUS MATEMATIKA & GAMBAR OPSI) -->
+        <div id="boxPG">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.4rem;">
+            <label id="pgOptionsLabel" style="margin-bottom:0;">Pilihan Jawaban (A, B, C, D)</label>
+          </div>
+          <div class="grid-2" style="gap:0.65rem; margin-bottom:0.75rem;">
+            <!-- OPSI A -->
+            <div class="pg-option-box">
+              <div class="pg-opt-toolbar">
+                <strong style="font-size:0.78rem; color:var(--primary); margin-right:4px;">Opsi A:</strong>
+                <button type="button" class="pg-opt-mini-btn math-only-el" onmousedown="event.preventDefault(); insertOptMath('optA', 'frac')">a/b</button>
+                <button type="button" class="pg-opt-mini-btn math-only-el" onmousedown="event.preventDefault(); insertOptMath('optA', 'sqrt')">&radic;</button>
+                <button type="button" class="pg-opt-mini-btn math-only-el" onmousedown="event.preventDefault(); insertOptCmd('optA', 'superscript')">x&sup2;</button>
+                <button type="button" class="pg-opt-mini-btn math-only-el" onmousedown="event.preventDefault(); insertOptCmd('optA', 'subscript')">x&#8322;</button>
+                <button type="button" class="pg-opt-mini-btn math-only-el" onmousedown="event.preventDefault(); insertOptSym('optA', '&pi;')">&pi;</button>
+                <button type="button" class="pg-opt-mini-btn math-only-el" onmousedown="event.preventDefault(); insertOptSym('optA', '&deg;')">&deg;</button>
+                <button type="button" class="pg-opt-mini-btn" title="Sisipkan Gambar Opsi A" onclick="document.getElementById('fileOptA').click()"><i class="fa-solid fa-image"></i></button>
+                <input type="file" id="fileOptA" accept="image/*" style="display:none;" onchange="uploadOptionImage(event, 'optA')">
+              </div>
+              <div id="optA" class="pg-opt-editable" contenteditable="true" data-placeholder="Ketik Pilihan A atau rumus..."></div>
+            </div>
+
+            <!-- OPSI B -->
+            <div class="pg-option-box">
+              <div class="pg-opt-toolbar">
+                <strong style="font-size:0.78rem; color:var(--primary); margin-right:4px;">Opsi B:</strong>
+                <button type="button" class="pg-opt-mini-btn math-only-el" onmousedown="event.preventDefault(); insertOptMath('optB', 'frac')">a/b</button>
+                <button type="button" class="pg-opt-mini-btn math-only-el" onmousedown="event.preventDefault(); insertOptMath('optB', 'sqrt')">&radic;</button>
+                <button type="button" class="pg-opt-mini-btn math-only-el" onmousedown="event.preventDefault(); insertOptCmd('optB', 'superscript')">x&sup2;</button>
+                <button type="button" class="pg-opt-mini-btn math-only-el" onmousedown="event.preventDefault(); insertOptCmd('optB', 'subscript')">x&#8322;</button>
+                <button type="button" class="pg-opt-mini-btn math-only-el" onmousedown="event.preventDefault(); insertOptSym('optB', '&pi;')">&pi;</button>
+                <button type="button" class="pg-opt-mini-btn math-only-el" onmousedown="event.preventDefault(); insertOptSym('optB', '&deg;')">&deg;</button>
+                <button type="button" class="pg-opt-mini-btn" title="Sisipkan Gambar Opsi B" onclick="document.getElementById('fileOptB').click()"><i class="fa-solid fa-image"></i></button>
+                <input type="file" id="fileOptB" accept="image/*" style="display:none;" onchange="uploadOptionImage(event, 'optB')">
+              </div>
+              <div id="optB" class="pg-opt-editable" contenteditable="true" data-placeholder="Ketik Pilihan B atau rumus..."></div>
+            </div>
+
+            <!-- OPSI C -->
+            <div class="pg-option-box">
+              <div class="pg-opt-toolbar">
+                <strong style="font-size:0.78rem; color:var(--primary); margin-right:4px;">Opsi C:</strong>
+                <button type="button" class="pg-opt-mini-btn math-only-el" onmousedown="event.preventDefault(); insertOptMath('optC', 'frac')">a/b</button>
+                <button type="button" class="pg-opt-mini-btn math-only-el" onmousedown="event.preventDefault(); insertOptMath('optC', 'sqrt')">&radic;</button>
+                <button type="button" class="pg-opt-mini-btn math-only-el" onmousedown="event.preventDefault(); insertOptCmd('optC', 'superscript')">x&sup2;</button>
+                <button type="button" class="pg-opt-mini-btn math-only-el" onmousedown="event.preventDefault(); insertOptCmd('optC', 'subscript')">x&#8322;</button>
+                <button type="button" class="pg-opt-mini-btn math-only-el" onmousedown="event.preventDefault(); insertOptSym('optC', '&pi;')">&pi;</button>
+                <button type="button" class="pg-opt-mini-btn math-only-el" onmousedown="event.preventDefault(); insertOptSym('optC', '&deg;')">&deg;</button>
+                <button type="button" class="pg-opt-mini-btn" title="Sisipkan Gambar Opsi C" onclick="document.getElementById('fileOptC').click()"><i class="fa-solid fa-image"></i></button>
+                <input type="file" id="fileOptC" accept="image/*" style="display:none;" onchange="uploadOptionImage(event, 'optC')">
+              </div>
+              <div id="optC" class="pg-opt-editable" contenteditable="true" data-placeholder="Ketik Pilihan C atau rumus..."></div>
+            </div>
+
+            <!-- OPSI D -->
+            <div class="pg-option-box">
+              <div class="pg-opt-toolbar">
+                <strong style="font-size:0.78rem; color:var(--primary); margin-right:4px;">Opsi D:</strong>
+                <button type="button" class="pg-opt-mini-btn math-only-el" onmousedown="event.preventDefault(); insertOptMath('optD', 'frac')">a/b</button>
+                <button type="button" class="pg-opt-mini-btn math-only-el" onmousedown="event.preventDefault(); insertOptMath('optD', 'sqrt')">&radic;</button>
+                <button type="button" class="pg-opt-mini-btn math-only-el" onmousedown="event.preventDefault(); insertOptCmd('optD', 'superscript')">x&sup2;</button>
+                <button type="button" class="pg-opt-mini-btn math-only-el" onmousedown="event.preventDefault(); insertOptCmd('optD', 'subscript')">x&#8322;</button>
+                <button type="button" class="pg-opt-mini-btn math-only-el" onmousedown="event.preventDefault(); insertOptSym('optD', '&pi;')">&pi;</button>
+                <button type="button" class="pg-opt-mini-btn math-only-el" onmousedown="event.preventDefault(); insertOptSym('optD', '&deg;')">&deg;</button>
+                <button type="button" class="pg-opt-mini-btn" title="Sisipkan Gambar Opsi D" onclick="document.getElementById('fileOptD').click()"><i class="fa-solid fa-image"></i></button>
+                <input type="file" id="fileOptD" accept="image/*" style="display:none;" onchange="uploadOptionImage(event, 'optD')">
+              </div>
+              <div id="optD" class="pg-opt-editable" contenteditable="true" data-placeholder="Ketik Pilihan D atau rumus..."></div>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label>Kunci Jawaban PG</label>
+            <select id="ansPG">
+              <option value="A">Opsi A</option>
+              <option value="B">Opsi B</option>
+              <option value="C">Opsi C</option>
+              <option value="D">Opsi D</option>
+            </select>
+          </div>
+          <div class="form-group" id="ansPGKWrap" style="display:none;">
+            <label>Kunci Jawaban PGK (Pilih lebih dari 1 opsi benar)</label>
+            <div style="display:flex; gap:1rem; flex-wrap:wrap; background:#fff5f9; padding:0.65rem 0.85rem; border:1px solid #fbcfe8; border-radius:8px;">
+              <label style="display:flex; align-items:center; gap:0.4rem; margin:0; cursor:pointer;"><input type="checkbox" class="ans-pgk-chk" value="A"> Opsi A</label>
+              <label style="display:flex; align-items:center; gap:0.4rem; margin:0; cursor:pointer;"><input type="checkbox" class="ans-pgk-chk" value="B"> Opsi B</label>
+              <label style="display:flex; align-items:center; gap:0.4rem; margin:0; cursor:pointer;"><input type="checkbox" class="ans-pgk-chk" value="C"> Opsi C</label>
+              <label style="display:flex; align-items:center; gap:0.4rem; margin:0; cursor:pointer;"><input type="checkbox" class="ans-pgk-chk" value="D"> Opsi D</label>
+            </div>
+          </div>
+        </div>
+
+        <!-- OPSI BENAR SALAH -->
+        <div id="boxBS" style="display:none;">
+          <div class="form-group">
+            <label>Kunci Jawaban Benar / Salah</label>
+            <select id="ansBS">
+              <option value="Benar">Benar</option>
+              <option value="Salah">Salah</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- OPSI ISIAN -->
+        <div id="boxISIAN" style="display:none;">
+          <div class="form-group">
+            <label>Kunci Jawaban Singkat (Case-Insensitive)</label>
+            <input type="text" id="ansISIAN" placeholder="Masukkan kata kunci atau angka jawaban tepat">
+          </div>
+        </div>
+
+        <!-- OPSI MENJODOHKAN -->
+        <div id="boxJODOH" style="display:none;">
+          <label>Pasangan Pernyataan &amp; Jawaban (3 Pasang)</label>
+          <div class="grid-2" style="margin-bottom:0.4rem;">
+            <input type="text" id="jL1" placeholder="Pernyataan 1"><input type="text" id="jR1" placeholder="Pasangan 1">
+            <input type="text" id="jL2" placeholder="Pernyataan 2"><input type="text" id="jR2" placeholder="Pasangan 2">
+            <input type="text" id="jL3" placeholder="Pernyataan 3"><input type="text" id="jR3" placeholder="Pasangan 3">
+          </div>
+        </div>
+
+        <!-- OPSI ESAI -->
+        <div id="boxESAI" style="display:none;">
+          <div class="form-group">
+            <label>Pedoman / Rubrik Penilaian Esai</label>
+            <textarea id="ansESAI" rows="2" placeholder="Kriteria penilaian untuk koreksi manual guru..."></textarea>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label>Pembahasan Soal (Untuk Hasil Akhir Siswa)</label>
+          <input type="text" id="qExp" placeholder="Langkah penyelesaian atau penjelasan jawaban benar...">
+        </div>
+
+        <button type="submit" id="btnSubmitQuestion" class="btn btn-primary" style="width:100%; padding:0.75rem;">
+          <i class="fa-solid fa-floppy-disk"></i> Simpan ke Bank Soal
+        </button>
+      </form>
+    </div>
+
+    <!-- IMPOR MASSAL & DAFTAR BANK SOAL -->
+    <div>
+      <div class="card">
+        <div class="card-title">
+          <span><i class="fa-solid fa-file-word" style="color:var(--primary); margin-right:6px;"></i>Impor Soal Massal (Dokumen Word .DOCX)</span>
+        </div>
+        <p style="font-size:0.85rem; color:var(--muted); margin-bottom:0.75rem;">
+          Unggah soal menggunakan file Word (<code>.docx</code>) berformat tabel atau paragraf bernomor (<code>1. ... A. ... B. ... C. ... D. ... Kunci: ...</code>). Soal otomatis masuk ke Mapel: <strong id="importTargetMapelLabel" style="color:var(--primary);">-</strong>.
+        </p>
+        <div style="display:flex; gap:0.5rem; flex-wrap:wrap; align-items:center;">
+          <input type="file" id="soalDocxInput" accept=".docx" onchange="importQuestionsDOCX(event)" style="flex:1;">
+          <button class="btn btn-outline" onclick="downloadSoalTemplateDOCX()"><i class="fa-solid fa-download"></i> Templat (.DOCX)</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title" style="flex-wrap:wrap; gap:0.5rem;">
+          <span><i class="fa-solid fa-database" style="color:var(--primary); margin-right:6px;"></i>Daftar Butir Soal (<span id="qCount">0</span>)</span>
+          <div style="display:flex; gap:0.45rem; flex-wrap:wrap; align-items:center;">
+            <select id="filterJenjangSoal" style="width:auto; padding:0.38rem 0.65rem; font-size:0.82rem;" onchange="onFilterJenjangChange()">
+              <option value="ALL">Semua Jenjang (SD/SMP)</option>
+              <option value="SD">Jenjang SD</option>
+              <option value="SMP">Jenjang SMP</option>
+              <option value="SMK">Jenjang SMK</option>
+            </select>
+            <select id="filterMapelSoal" style="width:245px; padding:0.38rem 0.65rem; font-size:0.82rem;" onchange="onFilterSubjectChange()">
+              <option value="ALL">Semua Mata Pelajaran</option>
+            </select>
+          </div>
+        </div>
+        <div id="questionList"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="shared-cbt.js"></script>
+<script>
+  const MAPEL_STORAGE_KEY = 'CBT_MAPEL_LIST_V1_SMP8B';
+
+  const MATH_SYMBOL_CATEGORIES = {
+    dasar: ['±', '×', '÷', '≠', '≈', '≡', '≤', '≥', '∞', '√', '∛', '∝', '∴', '∵', '½', '⅓', '¼', '¾', '²', '³', 'ⁿ', '·', '∗', '⊕'],
+    geometri: ['°', '∠', '∟', '⊥', '∥', '∦', '△', '▽', '□', '◇', '○', '⊙', '⌒', '≅', '∼', 'π', 'θ', 'φ', 'sin', 'cos', 'tan', 'log', 'ln'],
+    himpunan: ['∈', '∉', '∋', '⊂', '⊃', '⊆', '⊇', '⊄', '∪', '∩', '∖', '∅', 'ℕ', 'ℤ', 'ℚ', 'ℝ', 'ℂ', '∀', '∃', '∄', '⇒', '⇔', '∧', '∨', '¬'],
+    yunani: ['α', 'β', 'γ', 'δ', 'Δ', 'ε', 'ζ', 'η', 'θ', 'λ', 'μ', 'ν', 'ξ', 'ρ', 'σ', 'Σ', 'τ', 'φ', 'ω', 'Ω', '℃', '℉', 'Å', '→', '⇌']
+  };
+
+  function switchSymbolCategory(cat, btn) {
+    document.querySelectorAll('.math-cat-btn').forEach(b => b.classList.remove('active'));
+    if (btn) btn.classList.add('active');
+    const grid = document.getElementById('mathSymbolsGrid');
+    const list = MATH_SYMBOL_CATEGORIES[cat] || MATH_SYMBOL_CATEGORIES.dasar;
+    grid.innerHTML = list.map(sym =>
+      `<button type="button" class="sym-btn" title="Sisipkan ${sym}" onmousedown="event.preventDefault(); insertSymbolAtCursor('${sym}')">${sym}</button>`
+    ).join('');
+  }
+
+  function execWordCmd(cmd, value = null) {
+    const editor = document.getElementById('qTextEditor');
+    editor.focus();
+    document.execCommand(cmd, false, value);
+    updateLivePreview();
+  }
+
+  let savedEditorRange = null;
+  let selectedInlineImgEl = null;
+
+  function saveEditorSelection() {
+    const editor = document.getElementById('qTextEditor');
+    if (!editor) return;
+    const sel = window.getSelection();
+    if (sel && sel.rangeCount > 0) {
+      const range = sel.getRangeAt(0);
+      if (editor.contains(range.commonAncestorContainer)) {
+        savedEditorRange = range.cloneRange();
+      }
+    }
+  }
+
+  function restoreEditorSelection(editorEl) {
+    editorEl.focus();
+    const sel = window.getSelection();
+    if (savedEditorRange && editorEl.contains(savedEditorRange.commonAncestorContainer)) {
+      sel.removeAllRanges();
+      sel.addRange(savedEditorRange);
+      return savedEditorRange;
+    }
+    if (sel && sel.rangeCount > 0) {
+      const r = sel.getRangeAt(0);
+      if (editorEl.contains(r.commonAncestorContainer)) {
+        return r;
+      }
+    }
+    return null;
+  }
+
+  function insertHtmlAtEditorCursor(editorEl, htmlStr) {
+    const range = restoreEditorSelection(editorEl);
+    const sel = window.getSelection();
+    if (range) {
+      range.deleteContents();
+      const temp = document.createElement('div');
+      temp.innerHTML = htmlStr;
+      const frag = document.createDocumentFragment();
+      let lastNode = null;
+      while (temp.firstChild) {
+        lastNode = frag.appendChild(temp.firstChild);
+      }
+      range.insertNode(frag);
+      if (lastNode) {
+        const newRange = document.createRange();
+        newRange.setStartAfter(lastNode);
+        newRange.collapse(true);
+        sel.removeAllRanges();
+        sel.addRange(newRange);
+        savedEditorRange = newRange.cloneRange();
+      }
+      return;
+    }
+    editorEl.insertAdjacentHTML('beforeend', htmlStr);
+    saveEditorSelection();
+  }
+
+  function selectInlineEditorImage(imgEl) {
+    const editor = document.getElementById('qTextEditor');
+    if (editor) {
+      editor.querySelectorAll('img.cbt-img-selected').forEach(el => el.classList.remove('cbt-img-selected'));
+    }
+    selectedInlineImgEl = imgEl || null;
+    const bar = document.getElementById('inlineImgControlBar');
+    if (selectedInlineImgEl) {
+      selectedInlineImgEl.classList.add('cbt-img-selected');
+      if (bar) bar.style.display = 'flex';
+    } else if (bar) {
+      bar.style.display = 'none';
+    }
+  }
+
+  function handleEditorClick(event) {
+    saveEditorSelection();
+    if (event.target && event.target.tagName === 'IMG') {
+      selectInlineEditorImage(event.target);
+    } else {
+      selectInlineEditorImage(null);
+    }
+  }
+
+  function setSelectedInlineImgAlign(mode) {
+    if (!selectedInlineImgEl) return;
+    selectedInlineImgEl.classList.remove('cbt-img-align-inline', 'cbt-img-align-center', 'cbt-img-align-left', 'cbt-img-align-right');
+    selectedInlineImgEl.classList.add('cbt-img-align-' + mode);
+    updateLivePreview();
+  }
+
+  function setSelectedInlineImgSize(widthCss) {
+    if (!selectedInlineImgEl) return;
+    selectedInlineImgEl.style.width = widthCss;
+    selectedInlineImgEl.style.maxHeight = widthCss === '100%' ? '380px' : '320px';
+    updateLivePreview();
+  }
+
+  function removeSelectedInlineImg() {
+    if (!selectedInlineImgEl) return;
+    selectedInlineImgEl.remove();
+    selectInlineEditorImage(null);
+    updateLivePreview();
+  }
+
+  function buildInlineImgTag(src, alt = 'Gambar Soal') {
+    return `<img src="${src}" alt="${alt}" class="cbt-img-align-inline" style="width:220px;">`;
+  }
+
+  function triggerInlineImageUpload() {
+    saveEditorSelection();
+    document.getElementById('inlineEditorImgInput').click();
+  }
+
+  function insertSymbolAtCursor(sym) {
+    const editor = document.getElementById('qTextEditor');
+    insertHtmlAtEditorCursor(editor, sym);
+    updateLivePreview();
+  }
+
+  function buildMathSnippetHtml(type) {
+    if (type === 'frac') {
+      return `&nbsp;<span class="cbt-frac"><span class="cbt-num">a</span><span class="cbt-den">b</span></span>&nbsp;`;
+    }
+    if (type === 'mixed') {
+      return `&nbsp;c<span class="cbt-frac"><span class="cbt-num">a</span><span class="cbt-den">b</span></span>&nbsp;`;
+    }
+    if (type === 'sqrt') {
+      return `&nbsp;<span class="cbt-sqrt"><span class="cbt-sqrt-rad">&radic;</span><span class="cbt-sqrt-body">x</span></span>&nbsp;`;
+    }
+    if (type === 'nthroot') {
+      return `&nbsp;<sup>n</sup><span class="cbt-sqrt"><span class="cbt-sqrt-rad">&radic;</span><span class="cbt-sqrt-body">x</span></span>&nbsp;`;
+    }
+    if (type === 'pow') {
+      return `x<sup>n</sup>`;
+    }
+    if (type === 'sigma') {
+      return `&nbsp;&Sigma;<sub>i=1</sub><sup>n</sup>&nbsp;`;
+    }
+    if (type === 'int') {
+      return `&nbsp;&int;<sub>a</sub><sup>b</sup> f(x) dx&nbsp;`;
+    }
+    if (type === 'lim') {
+      return `&nbsp;lim<sub>x&rarr;0</sub>&nbsp;`;
+    }
+    return '';
+  }
+
+  function insertMathTemplate(type) {
+    const editor = document.getElementById('qTextEditor');
+    insertHtmlAtEditorCursor(editor, buildMathSnippetHtml(type));
+    updateLivePreview();
+  }
+
+  function insertWordTable() {
+    const editor = document.getElementById('qTextEditor');
+    const tblHtml = `
+      <table>
+        <tr><th>Kolom 1</th><th>Kolom 2</th><th>Kolom 3</th></tr>
+        <tr><td>Data 1</td><td>Data 2</td><td>Data 3</td></tr>
+      </table><br>
+    `;
+    insertHtmlAtEditorCursor(editor, tblHtml);
+    updateLivePreview();
+  }
+
+  async function insertInlineEditorImage(event) {
+    const file = event.target.files[0];
+    if (!file) return;
+    try {
+      const dataUrl = await compressImageFileToDataUrl(file, 780, 0.82);
+      const editor = document.getElementById('qTextEditor');
+      insertHtmlAtEditorCursor(editor, buildInlineImgTag(dataUrl, 'Gambar Soal'));
+      const inserted = Array.from(editor.querySelectorAll('img')).find(im => im.src === dataUrl);
+      if (inserted) selectInlineEditorImage(inserted);
+      updateLivePreview();
+    } catch (err) {
+      alert(err.message);
+    }
+    event.target.value = '';
+  }
+
+  function insertInlineEditorImageByUrl() {
+    saveEditorSelection();
+    const url = prompt('Masukkan tautan URL gambar (https://...):');
+    if (!url || !url.trim()) return;
+    const cleanUrl = url.trim();
+    if (!/^https?:\/\//i.test(cleanUrl) && !cleanUrl.startsWith('data:image/') && !cleanUrl.startsWith('./') && !cleanUrl.startsWith('/')) {
+      return alert('URL gambar harus diawali dengan http:// atau https://');
+    }
+    const editor = document.getElementById('qTextEditor');
+    insertHtmlAtEditorCursor(editor, buildInlineImgTag(cleanUrl, 'Gambar Soal'));
+    const inserted = Array.from(editor.querySelectorAll('img')).find(im => im.src === cleanUrl);
+    if (inserted) selectInlineEditorImage(inserted);
+    updateLivePreview();
+  }
+
+  async function handleEditorDrop(event) {
+    const editor = document.getElementById('qTextEditor');
+    editor.style.background = '#ffffff';
+    const files = event.dataTransfer?.files;
+    if (!files || files.length === 0) return;
+    const imgFile = Array.from(files).find(f => f.type && f.type.startsWith('image/'));
+    if (!imgFile) return;
+    event.preventDefault();
+
+    // Place caret at exact drop coordinates if supported by browser
+    if (document.caretRangeFromPoint) {
+      const dropRange = document.caretRangeFromPoint(event.clientX, event.clientY);
+      if (dropRange && editor.contains(dropRange.startContainer)) {
+        savedEditorRange = dropRange;
+      }
+    } else if (document.caretPositionFromPoint) {
+      const pos = document.caretPositionFromPoint(event.clientX, event.clientY);
+      if (pos && editor.contains(pos.offsetNode)) {
+        const r = document.createRange();
+        r.setStart(pos.offsetNode, pos.offset);
+        r.collapse(true);
+        savedEditorRange = r;
+      }
+    }
+
+    try {
+      const dataUrl = await compressImageFileToDataUrl(imgFile, 780, 0.82);
+      insertHtmlAtEditorCursor(editor, buildInlineImgTag(dataUrl, 'Gambar Soal'));
+      const inserted = Array.from(editor.querySelectorAll('img')).find(im => im.src === dataUrl);
+      if (inserted) selectInlineEditorImage(inserted);
+      updateLivePreview();
+    } catch (err) {
+      alert(err.message);
+    }
+  }
+
+  async function handleEditorPaste(event) {
+    const items = (event.clipboardData || window.clipboardData)?.items;
+    if (!items) return;
+    for (const item of items) {
+      if (item.type && item.type.startsWith('image/')) {
+        event.preventDefault();
+        const file = item.getAsFile();
+        if (file) {
+          try {
+            const dataUrl = await compressImageFileToDataUrl(file, 780, 0.82);
+            const editor = document.getElementById('qTextEditor');
+            insertHtmlAtEditorCursor(editor, buildInlineImgTag(dataUrl, 'Gambar Tempel'));
+            const inserted = Array.from(editor.querySelectorAll('img')).find(im => im.src === dataUrl);
+            if (inserted) selectInlineEditorImage(inserted);
+            updateLivePreview();
+          } catch (err) {
+            alert(err.message);
+          }
+        }
+        return;
+      }
+    }
+  }
+
+  function updateLivePreview() {
+    const editor = document.getElementById('qTextEditor');
+    const preview = document.getElementById('liveQuestionPreview');
+    const clean = sanitizeCbtRichHtml(editor.innerHTML);
+    if (!stripHtmlToPlainText(clean) && !clean.includes('<img') && !clean.includes('<table')) {
+      preview.innerHTML = '<span style="color:#94a3b8; font-style:italic;">Belum ada teks soal...</span>';
+    } else {
+      preview.innerHTML = clean;
+    }
+  }
+
+  // Opsi PG Rich Math & Image Helpers
+  function insertOptCmd(optId, cmd) {
+    const el = document.getElementById(optId);
+    el.focus();
+    document.execCommand(cmd, false, null);
+  }
+  function insertOptSym(optId, sym) {
+    const el = document.getElementById(optId);
+    insertHtmlAtEditorCursor(el, sym);
+  }
+  function insertOptMath(optId, type) {
+    const el = document.getElementById(optId);
+    insertHtmlAtEditorCursor(el, buildMathSnippetHtml(type));
+  }
+  async function uploadOptionImage(event, optId) {
+    const file = event.target.files[0];
+    if (!file) return;
+    try {
+      const dataUrl = await compressImageFileToDataUrl(file, 480, 0.8);
+      const el = document.getElementById(optId);
+      insertHtmlAtEditorCursor(el, `<img src="${dataUrl}" alt="Gambar Opsi">`);
+    } catch (err) {
+      alert(err.message);
+    }
+    event.target.value = '';
+  }
+
+  // Gambar / Media Utama Soal
+  function onMediaTypeChange() {
+    const t = document.getElementById('qMediaType').value;
+    document.getElementById('imageUploadPanel').style.display = (t === 'image') ? 'block' : 'none';
+    document.getElementById('avUrlPanel').style.display = (t === 'audio' || t === 'video') ? 'block' : 'none';
+    if (t === 'none') {
+      clearQuestionMedia(false);
+    }
+  }
+
+  function setQuestionImagePreview(src, infoText = '') {
+    document.getElementById('qMediaType').value = 'image';
+    document.getElementById('imageUploadPanel').style.display = 'block';
+    document.getElementById('avUrlPanel').style.display = 'none';
+    document.getElementById('qMediaUrl').value = src;
+    document.getElementById('mediaPreviewImg').src = src;
+    document.getElementById('mediaPreviewInfo').textContent = infoText;
+    document.getElementById('mediaPreviewWrap').style.display = 'block';
+    document.getElementById('btnRemoveMedia').style.display = 'inline-flex';
+  }
+
+  function clearQuestionMedia(resetSelect = true) {
+    document.getElementById('qMediaUrl').value = '';
+    document.getElementById('qAvUrl').value = '';
+    document.getElementById('qImageFile').value = '';
+    document.getElementById('mediaPreviewImg').src = '';
+    document.getElementById('mediaPreviewWrap').style.display = 'none';
+    document.getElementById('btnRemoveMedia').style.display = 'none';
+    if (resetSelect) {
+      document.getElementById('qMediaType').value = 'image';
+    }
+  }
+
+  async function handleImageFileSelect(event) {
+    const file = event.target.files[0];
+    if (!file) return;
+    try {
+      const dataUrl = await compressImageFileToDataUrl(file, 900, 0.82);
+      const kb = Math.round((dataUrl.length * 3) / 4 / 1024);
+      setQuestionImagePreview(dataUrl, `${file.name} (~${kb} KB terkompresi)`);
+    } catch (err) {
+      alert(err.message);
+    }
+  }
+
+  async function handleImageDrop(event) {
+    event.preventDefault();
+    document.getElementById('imgDropzone').classList.remove('dragover');
+    const file = event.dataTransfer?.files?.[0];
+    if (!file) return;
+    try {
+      const dataUrl = await compressImageFileToDataUrl(file, 900, 0.82);
+      const kb = Math.round((dataUrl.length * 3) / 4 / 1024);
+      setQuestionImagePreview(dataUrl, `${file.name} (~${kb} KB terkompresi)`);
+    } catch (err) {
+      alert(err.message);
+    }
+  }
+
+  function onMediaUrlInput() {
+    const val = document.getElementById('qMediaUrl').value.trim();
+    if (val) {
+      document.getElementById('mediaPreviewImg').src = val;
+      document.getElementById('mediaPreviewInfo').textContent = val.startsWith('data:') ? 'Gambar terunggah' : 'Tautan URL Gambar';
+      document.getElementById('mediaPreviewWrap').style.display = 'block';
+      document.getElementById('btnRemoveMedia').style.display = 'inline-flex';
+    } else {
+      document.getElementById('mediaPreviewWrap').style.display = 'none';
+      document.getElementById('btnRemoveMedia').style.display = 'none';
+    }
+  }
+
+  function getMapelList() {
+    const db = getDB();
+    const saved = JSON.parse(localStorage.getItem(MAPEL_STORAGE_KEY) || 'null');
+    const set = new Set(saved || [
+      'Informatika & Literasi Digital',
+      'Teknik Komputer dan Jaringan (TKJ)',
+      'Koding dan Kecerdasan Artifisial (KKA)'
+    ]);
+    if (db.settings && db.settings.subject) set.add(db.settings.subject);
+    if (Array.isArray(db.settings?.subjectsList)) {
+      db.settings.subjectsList.forEach(m => { if (m) set.add(m); });
+    }
+    (db.questions || []).forEach(q => { if (q.subject) set.add(q.subject); });
+    (db.users || []).forEach(u => {
+      if (u.role === 'Guru' && u.kelas && u.kelas !== '-') {
+        parseSubjectsString(u.kelas).forEach(m => set.add(m));
+      }
+    });
+    const auth = getStaffAuth();
+    if (auth && auth.role === 'Guru' && auth.subject && auth.subject !== '-') {
+      parseSubjectsString(auth.subject).forEach(m => set.add(m));
+    }
+    const list = Array.from(set);
+    localStorage.setItem(MAPEL_STORAGE_KEY, JSON.stringify(list));
+    return list;
+  }
+
+  function updateConnectedLabels() {
+    const selQ = document.getElementById('qSubject');
+    const chosen = selQ ? selQ.value : '';
+    const badge = document.getElementById('selectedFormMapelBadge');
+    const impLabel = document.getElementById('importTargetMapelLabel');
+    const shortcut = document.getElementById('btnShortcutRekapMapel');
+    if (badge) badge.textContent = chosen ? ('Mapel: ' + chosen) : 'Mapel: -';
+    if (impLabel) impLabel.textContent = chosen || '-';
+    if (shortcut && chosen) {
+      shortcut.href = '5-penilaian-analisis.html?mapel=' + encodeURIComponent(chosen);
+    }
+  }
+
+  function getSubjectJenjangBadgeInfo(subjectName, db = getDB()) {
+    const metaMap = (typeof getSubjectsMetaMap === 'function')
+      ? getSubjectsMetaMap(db)
+      : (JSON.parse(localStorage.getItem('CBT_MAPEL_META_V1_SMP8B') || '{}') || {});
+    const info = metaMap[subjectName] || {};
+    const level = String(info.level || '').trim();
+    const code = String(info.code || '').trim().toUpperCase();
+    const upperLvl = level.toUpperCase();
+    const upperSubj = String(subjectName || '').toUpperCase();
+
+    let shortTag = level || 'Semua Jenjang';
+    let badgeClass = 'badge-gray';
+    let iconHtml = '<i class="fa-solid fa-layer-group"></i>';
+
+    if (upperLvl.startsWith('SD') || /SD/.test(upperSubj)) {
+      shortTag = level || 'SD';
+      badgeClass = 'badge-amber';
+      iconHtml = '<i class="fa-solid fa-child-reaching"></i>';
+    } else if (upperLvl.startsWith('SMP') || /SMP/.test(upperSubj)) {
+      shortTag = level || 'SMP';
+      badgeClass = 'badge-blue';
+      iconHtml = '<i class="fa-solid fa-user-graduate"></i>';
+    } else if (upperLvl.startsWith('SMK') || /SMK/.test(upperSubj)) {
+      shortTag = level || 'SMK';
+      badgeClass = 'badge-green';
+      iconHtml = '<i class="fa-solid fa-laptop-code"></i>';
+    }
+
+    return { level, code, shortTag, badgeClass, iconHtml };
+  }
+
+  function isMathSubject(subjectName, db = getDB()) {
+    const subj = String(subjectName || '').trim().toLowerCase();
+    if (!subj) return false;
+    const info = getSubjectJenjangBadgeInfo(subjectName, db);
+    const code = String(info.code || '').toLowerCase();
+    return subj.includes('matematika') || code === 'mtk' || code === 'mat';
+  }
+
+  function updateEditorModeBySubject() {
+    const db = getDB();
+    const selQ = document.getElementById('qSubject');
+    const chosen = selQ ? selQ.value : '';
+    const isMath = isMathSubject(chosen, db);
+    const isEditing = !!(document.getElementById('editingQuestionId')?.value || '').trim();
+
+    document.querySelectorAll('.math-only-el').forEach(el => {
+      el.style.display = isMath ? '' : 'none';
+    });
+
+    const titleEl = document.getElementById('formEditorTitle');
+    if (titleEl && !isEditing) {
+      titleEl.textContent = isMath
+        ? 'Buat Butir Soal Baru (Editor Word & Matematika)'
+        : 'Buat Butir Soal Baru (Editor Teks Standar)';
+    }
+
+    const lblNaskah = document.getElementById('naskahEditorLabel');
+    const hintNaskah = document.getElementById('naskahEditorHint');
+    const editorArea = document.getElementById('qTextEditor');
+    const pgLabel = document.getElementById('pgOptionsLabel');
+
+    if (isMath) {
+      if (lblNaskah) lblNaskah.innerHTML = '<i class="fa-solid fa-square-root-variable" style="color:var(--primary);"></i> Naskah Soal (Editor Word &amp; Rumus Matematika) <span style="color:var(--danger);">*</span>';
+      if (hintNaskah) hintNaskah.textContent = 'Mode Matematika Aktif: Mendukung Pangkat, Pecahan, Akar, Simbol & Gambar';
+      if (editorArea) editorArea.setAttribute('data-placeholder', 'Ketik naskah soal Matematika di sini... Gunakan tombol di atas untuk Pangkat (x²), Pecahan, Akar, Simbol Matematika, atau tempel (Ctrl+V) gambar.');
+      if (pgLabel) pgLabel.textContent = 'Pilihan Jawaban (A, B, C, D) — Mendukung Rumus Matematika & Gambar Opsi';
+      ['A', 'B', 'C', 'D'].forEach(l => {
+        const el = document.getElementById('opt' + l);
+        if (el) el.setAttribute('data-placeholder', `Ketik Pilihan ${l} atau rumus matematika...`);
+      });
+    } else {
+      if (lblNaskah) lblNaskah.innerHTML = '<i class="fa-solid fa-file-lines" style="color:var(--primary);"></i> Naskah Soal (Tampilan Biasa / Standar) <span style="color:var(--danger);">*</span>';
+      if (hintNaskah) hintNaskah.textContent = 'Mode Standar: Bold, Italic, Underline, Daftar, Tabel & Sisipkan Gambar';
+      if (editorArea) editorArea.setAttribute('data-placeholder', 'Ketik naskah pertanyaan di sini... Klik tombol "Sisipkan Gambar", seret file gambar ke sini, atau tempel (Ctrl+V) gambar langsung.');
+      if (pgLabel) pgLabel.textContent = 'Pilihan Jawaban (A, B, C, D) — Teks Biasa / Gambar Opsi';
+      ['A', 'B', 'C', 'D'].forEach(l => {
+        const el = document.getElementById('opt' + l);
+        if (el) el.setAttribute('data-placeholder', `Ketik Pilihan ${l}...`);
+      });
+    }
+  }
+
+  function subjectMatchesJenjangFilter(subjectName, filterJenjang, db = getDB()) {
+    if (!filterJenjang || filterJenjang === 'ALL') return true;
+    const info = getSubjectJenjangBadgeInfo(subjectName, db);
+    const upperTag = `${info.level} ${subjectName}`.toUpperCase();
+    if (filterJenjang === 'SD') return /SD/.test(upperTag) || upperTag.startsWith('SD');
+    if (filterJenjang === 'SMP') return /SMP/.test(upperTag) || upperTag.startsWith('SMP');
+    if (filterJenjang === 'SMK') return /SMK/.test(upperTag) || upperTag.startsWith('SMK');
+    return true;
+  }
+
+  function rebuildFilterMapelDropdown(preserveValue = true) {
+    const db = getDB();
+    const list = getMapelList();
+    const activeSubj = db.settings.subject || list[0];
+    const selFilter = document.getElementById('filterMapelSoal');
+    const filterJenjang = document.getElementById('filterJenjangSoal')?.value || 'ALL';
+    const prevFilter = preserveValue ? (selFilter.value || 'ALL') : 'ALL';
+
+    const matchingSubjects = list.filter(m => subjectMatchesJenjangFilter(m, filterJenjang, db));
+    const matchingQuestionsCount = (db.questions || []).filter(q => {
+      const subj = q.subject || activeSubj;
+      return subjectMatchesJenjangFilter(subj, filterJenjang, db);
+    }).length;
+
+    const allLabel = filterJenjang === 'ALL'
+      ? `Semua Mata Pelajaran (${matchingQuestionsCount} Soal)`
+      : `Semua Mapel ${filterJenjang} (${matchingQuestionsCount} Soal)`;
+
+    selFilter.innerHTML = `<option value="ALL">${allLabel}</option>` +
+      matchingSubjects.map(m => {
+        const cnt = (db.questions || []).filter(q => (q.subject || activeSubj) === m).length;
+        const info = getSubjectJenjangBadgeInfo(m, db);
+        const tag = info.level ? ` • ${info.level}` : '';
+        return `<option value="${m}">${m}${tag} (${cnt} Soal)</option>`;
+      }).join('');
+
+    if (prevFilter !== 'ALL' && matchingSubjects.includes(prevFilter)) {
+      selFilter.value = prevFilter;
+    } else {
+      selFilter.value = 'ALL';
+    }
+  }
+
+  function populateMapelDropdowns(preserveSelection = false) {
+    const db = getDB();
+    const list = getMapelList();
+    const activeSubj = db.settings.subject || list[0];
+
+    document.getElementById('activeMapelBadge').textContent = 'Mapel Aktif Ujian: ' + activeSubj;
+    document.getElementById('navMapelCount').textContent = list.length;
+    document.getElementById('navSoalCount').textContent = (db.questions || []).length;
+
+    const selQSubj = document.getElementById('qSubject');
+    const chosenQSubj = (preserveSelection && selQSubj.value && list.includes(selQSubj.value))
+      ? selQSubj.value
+      : activeSubj;
+
+    selQSubj.innerHTML = list.map(m => {
+      const info = getSubjectJenjangBadgeInfo(m, db);
+      const tag = info.level ? ` [${info.level}]` : '';
+      return `<option value="${m}" ${m === chosenQSubj ? 'selected' : ''}>${m}${tag}</option>`;
+    }).join('');
+
+    rebuildFilterMapelDropdown(true);
+    updateConnectedLabels();
+    updateEditorModeBySubject();
+  }
+
+  function onFilterJenjangChange() {
+    rebuildFilterMapelDropdown(false);
+    renderQuestions();
+  }
+
+  function onFormSubjectChange() {
+    const chosen = document.getElementById('qSubject').value;
+    updateConnectedLabels();
+    updateEditorModeBySubject();
+    const selFilter = document.getElementById('filterMapelSoal');
+    const filterJenjang = document.getElementById('filterJenjangSoal');
+    if (filterJenjang && chosen && !subjectMatchesJenjangFilter(chosen, filterJenjang.value)) {
+      filterJenjang.value = 'ALL';
+      rebuildFilterMapelDropdown(false);
+    }
+    if (selFilter && chosen) {
+      selFilter.value = chosen;
+      renderQuestions();
+    }
+  }
+
+  function onFilterSubjectChange() {
+    const filterVal = document.getElementById('filterMapelSoal').value;
+    const selQ = document.getElementById('qSubject');
+    if (filterVal && filterVal !== 'ALL' && selQ) {
+      selQ.value = filterVal;
+      updateConnectedLabels();
+      updateEditorModeBySubject();
+    }
+    renderQuestions();
+  }
+
+  function toggleQuestionFields() {
+    const t = document.getElementById('qType').value;
+    const isPgLike = (t === 'PG' || t === 'PGK');
+    document.getElementById('boxPG').style.display = isPgLike ? 'block' : 'none';
+    const pgSingleWrap = document.getElementById('ansPG')?.closest('.form-group');
+    const pgkMultiWrap = document.getElementById('ansPGKWrap');
+    if (pgSingleWrap) pgSingleWrap.style.display = (t === 'PG') ? 'block' : 'none';
+    if (pgkMultiWrap) pgkMultiWrap.style.display = (t === 'PGK') ? 'block' : 'none';
+    ['BS', 'ISIAN', 'JODOH', 'ESAI'].forEach(k => {
+      document.getElementById('box' + k).style.display = (k === t) ? 'block' : 'none';
+    });
+  }
+
+  function getOptionCleanHtml(optId) {
+    const el = document.getElementById(optId);
+    if (!el) return '';
+    const html = sanitizeCbtRichHtml(el.innerHTML).trim();
+    const plain = stripHtmlToPlainText(html);
+    if (!plain && !html.includes('<img')) return '';
+    // Jika hanya teks biasa tanpa tag format/rumus/gambar, simpan sebagai teks murni agar kompatibel
+    if (!/<(sup|sub|span|img|b|i|u|s|br|div|p|table)/i.test(html)) {
+      return plain;
+    }
+    return html;
+  }
+
+  function resetQuestionEditorForm(keepSubject) {
+    document.getElementById('editingQuestionId').value = '';
+    document.getElementById('formEditorTitle').textContent = 'Buat Butir Soal Baru (Editor Word & Matematika)';
+    document.getElementById('btnSubmitQuestion').innerHTML = '<i class="fa-solid fa-floppy-disk"></i> Simpan ke Bank Soal';
+    document.getElementById('btnCancelEdit').style.display = 'none';
+    selectInlineEditorImage(null);
+    savedEditorRange = null;
+    document.getElementById('qTextEditor').innerHTML = '';
+    updateLivePreview();
+    ['optA', 'optB', 'optC', 'optD'].forEach(id => { document.getElementById(id).innerHTML = ''; });
+    document.getElementById('ansISIAN').value = '';
+    document.getElementById('ansESAI').value = '';
+    ['jL1', 'jR1', 'jL2', 'jR2', 'jL3', 'jR3'].forEach(id => { document.getElementById(id).value = ''; });
+    document.getElementById('qExp').value = '';
+    clearQuestionMedia(true);
+    if (keepSubject) {
+      document.getElementById('qSubject').value = keepSubject;
+    }
+    updateConnectedLabels();
+    updateEditorModeBySubject();
+    toggleQuestionFields();
+  }
+
+  function editQuestion(id) {
+    const db = getDB();
+    const q = (db.questions || []).find(item => item.id === id);
+    if (!q) return;
+
+    document.getElementById('editingQuestionId').value = q.id;
+    document.getElementById('formEditorTitle').textContent = 'Edit Butir Soal (' + q.id + ')';
+    document.getElementById('btnSubmitQuestion').innerHTML = '<i class="fa-solid fa-check"></i> Simpan Perubahan Soal';
+    document.getElementById('btnCancelEdit').style.display = 'inline-flex';
+
+    document.getElementById('qSubject').value = q.subject || db.settings.subject;
+    updateConnectedLabels();
+    updateEditorModeBySubject();
+    document.getElementById('qType').value = q.type || 'PG';
+    document.getElementById('qWeight').value = q.weight || 10;
+    document.getElementById('qExp').value = q.explanation || '';
+
+    document.getElementById('qTextEditor').innerHTML = sanitizeCbtRichHtml(q.text || '');
+    updateLivePreview();
+
+    if (q.mediaType === 'image' && q.mediaUrl) {
+      setQuestionImagePreview(q.mediaUrl, 'Gambar soal tersimpan');
+    } else if ((q.mediaType === 'audio' || q.mediaType === 'video') && q.mediaUrl) {
+      document.getElementById('qMediaType').value = q.mediaType;
+      onMediaTypeChange();
+      document.getElementById('qAvUrl').value = q.mediaUrl;
+      document.getElementById('qMediaUrl').value = q.mediaUrl;
+    } else {
+      clearQuestionMedia(true);
+    }
+
+    toggleQuestionFields();
+
+    if (q.type === 'PG' || q.type === 'PGK') {
+      const opts = q.options || ['', '', '', ''];
+      ['optA', 'optB', 'optC', 'optD'].forEach((elId, idx) => {
+        document.getElementById(elId).innerHTML = sanitizeCbtRichHtml(opts[idx] || '');
+      });
+      const letterMap = ['A', 'B', 'C', 'D'];
+      if (q.type === 'PG') {
+        const ansIdx = opts.findIndex(o => normalizeAnswerValue(o) === normalizeAnswerValue(q.answer));
+        document.getElementById('ansPG').value = ansIdx >= 0 ? letterMap[ansIdx] : 'A';
+      } else {
+        const keyParts = String(q.answer || '').split('||').map(x => normalizeAnswerValue(x));
+        document.querySelectorAll('.ans-pgk-chk').forEach(chk => {
+          const i = letterMap.indexOf(chk.value);
+          chk.checked = i >= 0 && keyParts.includes(normalizeAnswerValue(opts[i] || ''));
+        });
+      }
+    } else if (q.type === 'BS') {
+      document.getElementById('ansBS').value = q.answer || 'Benar';
+    } else if (q.type === 'ISIAN') {
+      document.getElementById('ansISIAN').value = q.answer || '';
+    } else if (q.type === 'JODOH') {
+      const pairs = q.pairs || [];
+      [0, 1, 2].forEach(i => {
+        document.getElementById('jL' + (i + 1)).value = pairs[i]?.left || '';
+        document.getElementById('jR' + (i + 1)).value = pairs[i]?.right || '';
+      });
+    } else if (q.type === 'ESAI') {
+      document.getElementById('ansESAI').value = q.answer || '';
+    }
+
+    document.getElementById('questionFormCard').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+
+  function cancelEditQuestion() {
+    const currentSubj = document.getElementById('qSubject').value;
+    resetQuestionEditorForm(currentSubj);
+  }
+
+  function saveQuestionSubmit(e) {
+    e.preventDefault();
+    const db = getDB();
+    const editId = document.getElementById('editingQuestionId').value.trim();
+    const subject = document.getElementById('qSubject').value || db.settings.subject;
+    const type = document.getElementById('qType').value;
+
+    selectInlineEditorImage(null);
+    const rawHtml = document.getElementById('qTextEditor').innerHTML;
+    const cleanHtml = sanitizeCbtRichHtml(rawHtml).trim();
+    const plainText = stripHtmlToPlainText(cleanHtml);
+    if (!plainText && !cleanHtml.includes('<img') && !cleanHtml.includes('<table')) {
+      alert('Silakan ketik naskah pertanyaan terlebih dahulu!');
+      document.getElementById('qTextEditor').focus();
+      return;
+    }
+    const text = /<(sup|sub|span|img|b|i|u|s|br|div|p|table|ul|ol)/i.test(cleanHtml) ? cleanHtml : plainText;
+
+    const weight = parseInt(document.getElementById('qWeight').value) || 10;
+    let mediaType = document.getElementById('qMediaType').value;
+    const mediaUrl = (mediaType === 'audio' || mediaType === 'video')
+      ? (document.getElementById('qAvUrl').value.trim() || document.getElementById('qMediaUrl').value.trim())
+      : document.getElementById('qMediaUrl').value.trim();
+    if (!mediaUrl) mediaType = 'none';
+
+    const explanation = document.getElementById('qExp').value.trim() || 'Sesuai kunci jawaban.';
+
+    let options = [];
+    let pairs = [];
+    let answer = '';
+
+    if (type === 'PG' || type === 'PGK') {
+      const a = getOptionCleanHtml('optA');
+      const b = getOptionCleanHtml('optB');
+      const c = getOptionCleanHtml('optC');
+      const d = getOptionCleanHtml('optD');
+      if (!a || !b || !c || !d) {
+        alert('Harap lengkapi seluruh opsi pilihan jawaban A, B, C, dan D!');
+        return;
+      }
+      options = [a, b, c, d];
+      const map = { A: a, B: b, C: c, D: d };
+      if (type === 'PG') {
+        answer = map[document.getElementById('ansPG').value];
+      } else {
+        const checkedLetters = Array.from(document.querySelectorAll('.ans-pgk-chk:checked')).map(el => el.value);
+        if (checkedLetters.length < 1) {
+          alert('Pilih minimal 1 atau lebih kunci jawaban benar untuk soal PGK!');
+          return;
+        }
+        answer = checkedLetters.map(l => map[l]).join(' || ');
+      }
+    } else if (type === 'BS') {
+      options = ['Benar', 'Salah'];
+      answer = document.getElementById('ansBS').value;
+    } else if (type === 'ISIAN') {
+      answer = document.getElementById('ansISIAN').value.trim();
+    } else if (type === 'JODOH') {
+      pairs = [
+        { left: document.getElementById('jL1').value.trim(), right: document.getElementById('jR1').value.trim() },
+        { left: document.getElementById('jL2').value.trim(), right: document.getElementById('jR2').value.trim() },
+        { left: document.getElementById('jL3').value.trim(), right: document.getElementById('jR3').value.trim() }
+      ].filter(p => p.left && p.right);
+      answer = pairs.map(p => `${p.left}->${p.right}`).join(' | ');
+    } else if (type === 'ESAI') {
+      answer = document.getElementById('ansESAI').value.trim();
+    }
+
+    if (editId) {
+      const idx = db.questions.findIndex(q => q.id === editId);
+      if (idx >= 0) {
+        db.questions[idx] = {
+          ...db.questions[idx],
+          type, subject, text, mediaType, mediaUrl, options, pairs, answer, weight, explanation
+        };
+      }
+    } else {
+      db.questions.push({
+        id: 'Q' + (db.questions.length + 1) + '_' + Date.now().toString().slice(-3),
+        type, subject, text, mediaType, mediaUrl, options, pairs, answer, weight, explanation
+      });
+    }
+
+    saveDB(db);
+    resetQuestionEditorForm(subject);
+    document.getElementById('filterMapelSoal').value = subject;
+    populateMapelDropdowns(true);
+    renderQuestions();
+    if (typeof showCBTNotification === 'function') {
+      showCBTNotification('success', editId ? 'Perubahan Soal Disimpan' : 'Soal Tersimpan', `Butir soal berhasil disimpan ke Mapel "${subject}".`);
+    }
+  }
+
+  async function deleteQuestion(id) {
+    const db = getDB();
+    const target = db.questions.find(q => q.id === id);
+    const plain = target ? stripHtmlToPlainText(target.text) : id;
+    const preview = plain.slice(0, 60) + (plain.length > 60 ? '...' : '');
+    const ok = await showCBTConfirm({
+      type: 'danger',
+      title: 'Hapus Butir Soal?',
+      message: `Hapus soal ini dari bank soal?<br><small style="color:#64748b;">"${preview}"</small>`,
+      confirmText: 'Ya, Hapus Soal',
+      cancelText: 'Batal'
+    });
+    if (!ok) return;
+    db.questions = db.questions.filter(q => q.id !== id);
+    saveDB(db);
+    if (document.getElementById('editingQuestionId').value === id) {
+      cancelEditQuestion();
+    }
+    populateMapelDropdowns(true);
+    renderQuestions();
+    showCBTNotification('success', 'Soal Dihapus', 'Butir soal berhasil dihapus dari bank soal.');
+  }
+
+  function renderQuestions() {
+    const db = getDB();
+    const filterMapel = document.getElementById('filterMapelSoal').value;
+    const filterJenjang = document.getElementById('filterJenjangSoal')?.value || 'ALL';
+
+    const filtered = (db.questions || []).filter(q => {
+      const subj = q.subject || db.settings.subject;
+      if (filterMapel !== 'ALL' && subj !== filterMapel) return false;
+      if (filterJenjang !== 'ALL') {
+        const info = getSubjectJenjangBadgeInfo(subj, db);
+        const upperTag = `${info.level} ${subj}`.toUpperCase();
+        if (filterJenjang === 'SD' && !/SD/.test(upperTag) && !upperTag.startsWith('SD')) return false;
+        if (filterJenjang === 'SMP' && !/SMP/.test(upperTag) && !upperTag.startsWith('SMP')) return false;
+        if (filterJenjang === 'SMK' && !/SMK/.test(upperTag) && !upperTag.startsWith('SMK')) return false;
+      }
+      return true;
+    });
+
+    document.getElementById('qCount').textContent = filtered.length;
+    document.getElementById('navSoalCount').textContent = (db.questions || []).length;
+    const totalBobot = filtered.reduce((acc, q) => acc + (q.weight || 0), 0);
+    document.getElementById('totalBobotBadge').textContent = `Total Bobot: ${totalBobot} Poin`;
+
+    if (filtered.length === 0) {
+      document.getElementById('questionList').innerHTML = `<p style="color:var(--muted); font-size:0.88rem; text-align:center; padding:1.25rem;">Belum ada soal untuk filter mata pelajaran / jenjang ini. Silakan buat soal baru melalui editor di sebelah kiri.</p>`;
+      return;
+    }
+
+    const letters = ['A', 'B', 'C', 'D'];
+    document.getElementById('questionList').innerHTML = filtered.map((q, i) => {
+      const subjName = q.subject || db.settings.subject;
+      const subjInfo = getSubjectJenjangBadgeInfo(subjName, db);
+      return `
+      <div style="border:1px solid var(--border); border-radius:10px; padding:0.9rem; margin-bottom:0.8rem; background:#fff;">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.45rem; flex-wrap:wrap; gap:0.35rem;">
+          <div style="display:flex; flex-wrap:wrap; gap:0.3rem; align-items:center;">
+            <span class="badge badge-blue">#${i+1} &bull; ${q.type}</span>
+            <span class="badge badge-green">${subjName}</span>
+            <span class="badge ${subjInfo.badgeClass}" title="Jenjang Sasaran Mata Pelajaran">${subjInfo.iconHtml} ${subjInfo.shortTag}${subjInfo.code ? ' (' + subjInfo.code + ')' : ''}</span>
+            <span class="badge badge-gray">Bobot: ${q.weight}</span>
+            ${q.mediaType !== 'none' && q.mediaUrl ? `<span class="badge badge-amber"><i class="fa-solid fa-image"></i> ${q.mediaType === 'image' ? 'Ada Gambar' : q.mediaType}</span>` : ''}
+          </div>
+          <div style="display:flex; gap:0.35rem;">
+            <button class="btn btn-outline btn-sm" onclick="editQuestion('${q.id}')"><i class="fa-solid fa-pen"></i> Edit</button>
+            <button class="btn btn-danger btn-sm" onclick="deleteQuestion('${q.id}')">Hapus</button>
+          </div>
+        </div>
+        ${q.mediaType === 'image' && q.mediaUrl ? `
+          <div style="margin-bottom:0.5rem;">
+            <img src="${q.mediaUrl}" alt="Gambar Soal" class="cbt-img-zoomable" onclick="openCbtImageZoom(this.src)" style="max-height:130px; max-width:100%; border-radius:8px; border:1px solid #fbcfe8;">
+          </div>
+        ` : ''}
+        <div class="cbt-rich-content" style="font-size:0.92rem; font-weight:600; margin-bottom:0.45rem; line-height:1.6;">${sanitizeCbtRichHtml(q.text)}</div>
+        ${q.type === 'PG' && Array.isArray(q.options) ? `
+          <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(180px, 1fr)); gap:0.3rem; margin-bottom:0.45rem; font-size:0.82rem;">
+            ${q.options.map((opt, idx) => {
+              const isKey = normalizeAnswerValue(opt) === normalizeAnswerValue(q.answer);
+              return `<div style="padding:0.28rem 0.55rem; border-radius:6px; border:1px solid ${isKey ? '#86efac' : '#e2e8f0'}; background:${isKey ? '#f0fdf4' : '#f8fafc'};">
+                <strong>${letters[idx] || idx+1}.</strong> <span class="cbt-rich-content">${sanitizeCbtRichHtml(opt)}</span>
+              </div>`;
+            }).join('')}
+          </div>
+        ` : ''}
+        <div style="font-size:0.8rem; color:var(--success);"><strong>Kunci:</strong> <span class="cbt-rich-content">${sanitizeCbtRichHtml(q.answer)}</span></div>
+      </div>
+    `;
+    }).join('');
+  }
+
+  function downloadSoalTemplateDOCX() {
+    downloadDOCX(
+      'templat_bank_soal_cbt.docx',
+      'TEMPLAT IMPOR BANK SOAL CBT SRT 68 LUWU UTARA',
+      'Tipe soal: PG (Pilihan Ganda), BS (Benar/Salah), ISIAN, atau ESAI. Kolom kunci PG dapat diisi teks jawaban maupun huruf A/B/C/D.',
+      ['tipe', 'pertanyaan', 'opsiA', 'opsiB', 'opsiC', 'opsiD', 'kunci', 'bobot', 'pembahasan'],
+      [
+        ['PG', 'Perangkat keras yang berfungsi sebagai otak pemroses utama komputer adalah...', 'RAM', 'CPU', 'Harddisk', 'Monitor', 'CPU', '10', 'CPU memproses seluruh instruksi program.'],
+        ['BS', 'HTML merupakan bahasa pemrograman backend berbasis server.', '', '', '', '', 'Salah', '10', 'HTML adalah bahasa markup untuk menyusun struktur halaman web.'],
+        ['ISIAN', 'Protokol standar untuk mengamankan koneksi web dengan enkripsi adalah...', '', '', '', '', 'HTTPS', '15', 'HTTPS menggunakan sertifikat SSL/TLS.']
+      ]
+    );
+  }
+
+  function _resolveImportedAnswer(type, a, b, c, d, rawAnswer) {
+    const ans = (rawAnswer || '').trim();
+    if (type === 'PG') {
+      const upper = ans.toUpperCase();
+      const letterMap = { A: a, B: b, C: c, D: d };
+      if (letterMap[upper]) return letterMap[upper];
+    } else if (type === 'BS') {
+      if (ans.toLowerCase() === 'b' || ans.toLowerCase() === 'true') return 'Benar';
+      if (ans.toLowerCase() === 's' || ans.toLowerCase() === 'false') return 'Salah';
+    }
+    return ans;
+  }
+
+  async function importQuestionsDOCX(event) {
+    const file = event.target.files[0];
+    if (!file) return;
+    try {
+      const parsed = await parseDocxFile(file);
+      const db = getDB();
+      const targetSubject = document.getElementById('qSubject').value || db.settings.subject;
+      let imported = 0;
+
+      if (parsed.tables && parsed.tables.length > 0) {
+        parsed.tables.forEach(table => {
+          if (table.length === 0) return;
+          const firstCell = (table[0][0] || '').toLowerCase();
+          const secondCell = (table[0][1] || '').toLowerCase();
+          const startIdx = (firstCell.includes('tipe') || secondCell.includes('pertanyaan')) ? 1 : 0;
+
+          table.slice(startIdx).forEach(cols => {
+            if (cols.length >= 2 && cols[1]) {
+              const type = ((cols[0] || 'PG').trim().toUpperCase()) || 'PG';
+              const text = (cols[1] || '').trim();
+              const a = (cols[2] || '').trim();
+              const b = (cols[3] || '').trim();
+              const cc = (cols[4] || '').trim();
+              const d = (cols[5] || '').trim();
+              const rawAns = (cols[6] || '').trim();
+              const weight = parseInt(cols[7]) || 10;
+              const explanation = (cols[8] || '').trim() || 'Sesuai kunci jawaban.';
+
+              db.questions.push({
+                id: 'Q_IMP_' + Math.random().toString(36).slice(2, 6),
+                type,
+                subject: targetSubject,
+                text,
+                mediaType: 'none',
+                mediaUrl: '',
+                options: type === 'PG' ? [a, b, cc, d] : (type === 'BS' ? ['Benar', 'Salah'] : []),
+                pairs: [],
+                answer: _resolveImportedAnswer(type, a, b, cc, d, rawAns),
+                weight,
+                explanation
+              });
+              imported++;
+            }
+          });
+        });
+      }
+
+      if (imported === 0 && parsed.paragraphs && parsed.paragraphs.length > 0) {
+        let current = null;
+        const flushQuestion = () => {
+          if (!current || !current.text) return;
+          const hasOpts = current.options.some(o => o !== '');
+          const qType = current.type || (hasOpts ? 'PG' : 'ESAI');
+          const [a = '', b = '', cc = '', d = ''] = current.options;
+          db.questions.push({
+            id: 'Q_IMP_' + Math.random().toString(36).slice(2, 6),
+            type: qType,
+            subject: targetSubject,
+            text: current.text,
+            mediaType: 'none',
+            mediaUrl: '',
+            options: qType === 'PG' ? [a, b, cc, d] : (qType === 'BS' ? ['Benar', 'Salah'] : []),
+            pairs: [],
+            answer: _resolveImportedAnswer(qType, a, b, cc, d, current.answer),
+            weight: current.weight || 10,
+            explanation: current.explanation || 'Sesuai kunci jawaban.'
+          });
+          imported++;
+          current = null;
+        };
+
+        parsed.paragraphs.forEach(line => {
+          const qMatch = line.match(/^(\d+)[\.\)]\s*(.+)$/);
+          const optMatch = line.match(/^([A-Da-d])[\.\)]\s*(.+)$/);
+          const keyMatch = line.match(/^(?:kunci|jawaban)\s*[:\-]\s*(.+)$/i);
+          const expMatch = line.match(/^pembahasan\s*[:\-]\s*(.+)$/i);
+          const weightMatch = line.match(/^bobot\s*[:\-]\s*(\d+)/i);
+
+          if (qMatch && !optMatch) {
+            flushQuestion();
+            current = { type: '', text: qMatch[2].trim(), options: ['', '', '', ''], answer: '', weight: 10, explanation: '' };
+          } else if (current && optMatch) {
+            const idx = optMatch[1].toUpperCase().charCodeAt(0) - 65;
+            if (idx >= 0 && idx < 4) current.options[idx] = optMatch[2].trim();
+          } else if (current && keyMatch) {
+            current.answer = keyMatch[1].trim();
+          } else if (current && expMatch) {
+            current.explanation = expMatch[1].trim();
+          } else if (current && weightMatch) {
+            current.weight = parseInt(weightMatch[1]) || 10;
+          } else if (current && !current.answer && current.options.every(o => !o)) {
+            current.text += ' ' + line.trim();
+          }
+        });
+        flushQuestion();
+      }
+
+      if (imported === 0) {
+        event.target.value = '';
+        return alert('Tidak ada data soal valid yang ditemukan di dalam file .docx. Silakan gunakan templat .docx yang tersedia.');
+      }
+
+      saveDB(db);
+      document.getElementById('filterMapelSoal').value = targetSubject;
+      populateMapelDropdowns(true);
+      renderQuestions();
+      event.target.value = '';
+      if (typeof showCBTNotification === 'function') {
+        showCBTNotification('success', 'Impor Soal .DOCX Berhasil', `Berhasil mengimpor ${imported} soal ke Mapel "${targetSubject}"!`);
+      } else {
+        alert(`Berhasil mengimpor ${imported} soal ke Mapel "${targetSubject}"!`);
+      }
+    } catch (err) {
+      event.target.value = '';
+      alert('Gagal membaca file .docx: ' + err.message);
+    }
+  }
+
+  document.addEventListener('DOMContentLoaded', () => {
+    applyRoleNavigation('2-bank-soal.html');
+    switchSymbolCategory('dasar', document.querySelector('.math-cat-btn'));
+    const auth = getStaffAuth();
+    populateMapelDropdowns();
+
+    const params = new URLSearchParams(window.location.search);
+    const urlMapel = params.get('mapel');
+    const list = getMapelList();
+
+    const guruSubjects = (auth && auth.role === 'Guru') ? parseSubjectsString(auth.subject) : [];
+    if (guruSubjects.length > 0) {
+      const dbNow = getDB();
+      const primaryGuruMapel = (urlMapel && guruSubjects.includes(urlMapel))
+        ? urlMapel
+        : (guruSubjects.includes(dbNow.settings?.subject) ? dbNow.settings.subject : guruSubjects[0]);
+      const guruJenjangList = parseSubjectsString(auth.idKelas);
+      const jenjangText = guruJenjangList.length > 0 ? ` | Kelas Mengajar: ${guruJenjangList.join(', ')}` : '';
+      document.getElementById('guruBannerSubtitle').textContent =
+        `Panel Guru (${auth.name}) — Mata Pelajaran Diampu: ${guruSubjects.join(', ')}${jenjangText}.`;
+      document.getElementById('qSubject').value = primaryGuruMapel;
+      document.getElementById('filterMapelSoal').value = primaryGuruMapel;
+      updateConnectedLabels();
+    } else if (urlMapel && list.includes(urlMapel)) {
+      document.getElementById('qSubject').value = urlMapel;
+      document.getElementById('filterMapelSoal').value = urlMapel;
+      updateConnectedLabels();
+    }
+
+    updateEditorModeBySubject();
+    renderQuestions();
+    syncFromMySQL(() => {
+      populateMapelDropdowns(true);
+      if (urlMapel && getMapelList().includes(urlMapel)) {
+        document.getElementById('qSubject').value = urlMapel;
+        document.getElementById('filterMapelSoal').value = urlMapel;
+        updateConnectedLabels();
+      } else if (guruSubjects.length > 0) {
+        const dbSynced = getDB();
+        const primaryGuruMapel = guruSubjects.includes(dbSynced.settings?.subject) ? dbSynced.settings.subject : guruSubjects[0];
+        document.getElementById('qSubject').value = primaryGuruMapel;
+        document.getElementById('filterMapelSoal').value = primaryGuruMapel;
+        updateConnectedLabels();
+      }
+      updateEditorModeBySubject();
+      renderQuestions();
+    });
+  });
+</script>
+</body>
+</html>

@@ -1,0 +1,1049 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Ujian Peserta - CBT SRT 68 (SMP Kelas 8B)</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <link rel="stylesheet" href="shared-cbt.css">
+  <style>
+    body.exam-active {
+      user-select: none;
+      -webkit-user-select: none;
+      overflow-x: hidden;
+      background: #fff5f9;
+    }
+    .exam-header {
+      background: #500724;
+      color: #fff;
+      padding: 0.85rem 1.5rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+      flex-wrap: wrap;
+      gap: 0.75rem;
+    }
+    .timer-box {
+      background: #dc2626;
+      color: #fff;
+      font-weight: 800;
+      font-size: 1.15rem;
+      padding: 0.45rem 1rem;
+      border-radius: 8px;
+      font-variant-numeric: tabular-nums;
+      letter-spacing: 0.5px;
+    }
+    .exam-layout {
+      display: grid;
+      grid-template-columns: 1fr 315px;
+      gap: 1.25rem;
+      max-width: 1360px;
+      margin: 1.25rem auto;
+      padding: 0 1.25rem;
+    }
+    @media (max-width: 900px) {
+      .exam-layout { grid-template-columns: 1fr; }
+    }
+    .option-item {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      padding: 0.85rem 1rem;
+      border: 2px solid #e2e8f0;
+      border-radius: 10px;
+      margin-bottom: 0.65rem;
+      cursor: pointer;
+      transition: all 0.15s;
+      background: #fff;
+    }
+    .option-item:hover { border-color: #f9a8d4; background: #fdf2f8; }
+    .option-item.selected { border-color: #16a34a; background: #f0fdf4; font-weight: 600; }
+    .option-letter {
+      width: 30px; height: 30px; border-radius: 50%;
+      background: #e2e8f0; color: #1e293b;
+      display: flex; align-items: center; justify-content: center;
+      font-weight: 800; font-size: 0.85rem; flex-shrink: 0;
+    }
+    .option-item.selected .option-letter { background: #16a34a; color: #fff; }
+
+    .nav-grid {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 0.5rem;
+    }
+    .num-btn {
+      padding: 0.6rem 0;
+      border-radius: 8px;
+      border: 1px solid #cbd5e1;
+      background: #fff;
+      font-weight: 700;
+      cursor: pointer;
+      font-size: 0.88rem;
+      transition: all 0.15s;
+    }
+    .num-btn.answered { background: #16a34a !important; color: #fff !important; border-color: #16a34a !important; }
+    .num-btn.doubt { background: #f59e0b !important; color: #fff !important; border-color: #f59e0b !important; }
+    .num-btn.current { outline: 3px solid #db2777; outline-offset: 2px; }
+
+    .security-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(80, 7, 36, 0.98);
+      color: #fff;
+      z-index: 99999;
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 1.5rem;
+    }
+    .security-box {
+      width: 100%;
+      max-width: 530px;
+      background: #831843;
+      border: 2px solid #ef4444;
+      border-radius: 16px;
+      padding: 2rem;
+      box-shadow: 0 25px 50px rgba(0,0,0,0.6);
+    }
+    .session-mapel-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.4rem;
+      margin-top: 0.35rem;
+    }
+    .mapel-step-pill {
+      font-size: 0.72rem;
+      padding: 2px 9px;
+      border-radius: 999px;
+      font-weight: 700;
+      background: rgba(255,255,255,0.12);
+      color: #fbcfe8;
+      border: 1px solid rgba(244,114,182,0.35);
+    }
+    .mapel-step-pill.done {
+      background: #16a34a;
+      color: #fff;
+      border-color: #22c55e;
+    }
+    .mapel-step-pill.active {
+      background: #db2777;
+      color: #fff;
+      border-color: #f9a8d4;
+    }
+  </style>
+</head>
+<body oncontextmenu="return false;">
+
+<div id="loginScreen" class="container" style="max-width:490px; margin-top:2.75rem;">
+  <div class="card" style="padding:2rem;">
+    <div style="text-align:center; margin-bottom:1.5rem;">
+      <span class="badge badge-blue">SAFE EXAM BROWSER MODE • V.3.3</span>
+      <h2 style="margin-top:0.5rem; font-weight:800;">Login Peserta Ujian CBT</h2>
+      <p style="font-size:0.85rem; color:var(--muted);">Saat menekan Mulai Ujian, layar akan otomatis terkunci Fullscreen penuh tanpa menu navigasi.</p>
+    </div>
+
+    <div class="form-group">
+      <label>Nomor Peserta / NISN</label>
+      <input type="text" id="loginUser" value="" placeholder="Contoh: 2026001">
+    </div>
+    <div class="form-group">
+      <label>Password</label>
+      <div class="password-field-wrap">
+        <input type="password" id="loginPass" placeholder="Masukkan password" value="">
+        <button type="button" class="password-toggle-btn" onclick="togglePasswordVisibility('loginPass', this)" title="Lihat password">
+          <i class="fa-solid fa-eye"></i>
+        </button>
+      </div>
+    </div>
+    <div class="form-group">
+      <label>Masukan Token Ujian</label>
+      <input type="text" id="loginToken" required placeholder="*****" style="text-transform:uppercase; font-weight:700; letter-spacing:1.5px;">
+    </div>
+
+    <div class="alert alert-warn" style="font-size:0.8rem;">
+      <strong>Aturan Keamanan Ketat (V3.3):</strong><br>
+      1. Otomatis masuk mode <strong>Fullscreen</strong>.<br>
+      2. Dilarang keluar fullscreen (ESC), pindah tab, atau membuka aplikasi lain.<br>
+      3. <strong>Maksimal 3x pelanggaran</strong> otomatis mengunci ujian &amp; memblokir akun. Pembukaan blokir wajib menggunakan <strong>Token Baru dari Proktor</strong>.
+    </div>
+
+    <button class="btn btn-primary" style="width:100%; padding:0.8rem; font-size:0.95rem;" onclick="startExamSecure()">
+      Masuk Fullscreen &amp; Mulai Ujian
+    </button>
+    <div style="text-align:center; margin-top:1rem;">
+      <a href="index.html" style="font-size:0.8rem; color:var(--muted);">&larr; Kembali ke Portal Login Utama</a>
+    </div>
+  </div>
+</div>
+
+<div id="examScreen" style="display:none;">
+  <header class="exam-header">
+    <div>
+      <div style="font-size:0.75rem; color:#fbcfe8; text-transform:uppercase; font-weight:700;" id="exSubject">MATA PELAJARAN</div>
+      <div style="font-weight:800; font-size:1rem;" id="exStudentInfo">Peserta: -</div>
+      <div class="session-mapel-pills" id="sessionMapelPills"></div>
+    </div>
+    <div style="display:flex; align-items:center; gap:0.75rem;">
+      <div style="display:flex; gap:0.25rem;">
+        <button class="btn btn-outline btn-sm" style="color:#fff; border-color:rgba(255,255,255,0.4);" onclick="changeFont(-1)">A-</button>
+        <button class="btn btn-outline btn-sm" style="color:#fff; border-color:rgba(255,255,255,0.4);" onclick="changeFont(1)">A+</button>
+      </div>
+      <div class="timer-box" id="timerDisplay">45:00</div>
+    </div>
+  </header>
+
+  <div id="broadcastBanner" class="container" style="display:none; margin-bottom:0;">
+    <div class="alert alert-danger" style="display:flex; justify-content:space-between; align-items:center;">
+      <div><strong>PESAN DARI PENGAWAS:</strong> <span id="broadcastText"></span></div>
+      <button class="btn btn-sm btn-outline" onclick="dismissBroadcast()">Tutup</button>
+    </div>
+  </div>
+
+  <div class="exam-layout">
+    <div class="card" id="questionArea" style="font-size:16px;">
+      <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid var(--border); padding-bottom:0.75rem; margin-bottom:1rem; flex-wrap:wrap; gap:0.5rem;">
+        <div>
+          <span class="badge badge-blue" style="font-size:0.85rem;">SOAL NO. <span id="qNumLabel">1</span></span>
+          <span class="badge badge-gray" id="qTypeLabel">PILIHAN GANDA</span>
+        </div>
+        <span style="font-size:0.82rem; color:var(--danger); font-weight:800; background:#fee2e2; padding:4px 10px; border-radius:999px;">
+          <i class="fa-solid fa-triangle-exclamation"></i> Pelanggaran: <span id="violationCounter">0</span>/3
+        </span>
+      </div>
+
+      <div id="mediaContainer" style="margin-bottom:1rem;"></div>
+      <div id="questionText" style="font-weight:600; margin-bottom:1.25rem; line-height:1.65;"></div>
+      <div id="answerContainer"></div>
+
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-top:1.75rem; padding-top:1rem; border-top:1px solid var(--border); flex-wrap:wrap; gap:0.5rem;">
+        <button type="button" class="btn btn-outline" id="btnPrev" onclick="navigateQ(-1)">&larr; Sebelumnya</button>
+        <button type="button" class="btn btn-warning" id="btnDoubt" onclick="toggleDoubt()"><i class="fa-solid fa-flag"></i> Tandai Ragu-Ragu</button>
+        <button type="button" class="btn btn-primary" id="btnNext" onclick="navigateQ(1)">Berikutnya &rarr;</button>
+      </div>
+    </div>
+
+    <div>
+      <div class="card">
+        <div class="card-title">Navigasi Nomor Soal</div>
+        <div class="nav-grid" id="navGrid"></div>
+        <div style="margin-top:1rem; font-size:0.78rem; color:var(--muted); display:flex; gap:0.75rem; flex-wrap:wrap;">
+          <span><strong style="color:#16a34a;">&#9632;</strong> Dijawab (Hijau)</span>
+          <span><strong style="color:#f59e0b;">&#9632;</strong> Ragu-ragu</span>
+          <span><strong style="color:#94a3b8;">&#9632;</strong> Belum</span>
+        </div>
+        <hr style="margin:1rem 0; border:none; border-top:1px solid var(--border);">
+        <button type="button" class="btn btn-success" id="btnSubmitSubject" style="width:100%; padding:0.78rem; font-weight:800;" onclick="submitExam(false)">
+          Selesai &amp; Kumpulkan Mapel Ini
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="readyFullscreenOverlay" class="security-overlay" style="background: linear-gradient(135deg, #500724 0%, #831843 100%); z-index: 99998;">
+  <div class="security-box" style="border-color: #f472b6; background: rgba(80, 7, 36, 0.96); max-width: 540px;">
+    <span class="badge badge-blue" style="margin-bottom: 0.75rem;">VERIFIKASI BERHASIL • MODE LAYAR PENUH</span>
+    <h2 style="color: #fff; margin-bottom: 0.5rem; font-size: 1.4rem;">Siap Memulai Ujian CBT</h2>
+    <p id="readyStudentSummary" style="font-size: 0.95rem; color: #fbcfe8; margin-bottom: 0.75rem; font-weight: 600;"></p>
+    <div id="readySubjectQueueInfo" style="font-size:0.83rem; color:#fde047; background:rgba(0,0,0,0.25); padding:0.65rem 0.9rem; border-radius:10px; margin-bottom:1.1rem;"></div>
+    <p style="font-size: 0.86rem; color: #e2e8f0; margin-bottom: 1.4rem; line-height: 1.6;">
+      Tekan tombol di bawah untuk mengunci layar penuh (<strong>Fullscreen</strong>). Perhatian: Pelanggaran maksimal <strong>3 kali</strong>.
+    </p>
+    <button type="button" class="btn btn-primary" style="width: 100%; padding: 0.95rem; font-size: 1rem; font-weight: 800; box-shadow: 0 4px 15px rgba(219, 39, 119, 0.5);" onclick="confirmEnterFullscreenAndStart()">
+      <i class="fa-solid fa-expand" style="margin-right: 0.5rem;"></i> Aktifkan Fullscreen &amp; Mulai Mengerjakan
+    </button>
+  </div>
+</div>
+
+<div id="securityOverlay" class="security-overlay">
+  <div class="security-box">
+    <div style="font-size:2.5rem; color:#f87171; margin-bottom:0.5rem;"><i class="fa-solid fa-shield-virus"></i></div>
+    <h2 style="color:#f87171; margin-bottom:0.75rem;">PERINGATAN KEAMANAN UJIAN!</h2>
+    <p id="securityReason" style="font-size:0.95rem; margin-bottom:1rem; line-height:1.6; font-weight:600;">
+      Anda terdeteksi keluar dari mode layar penuh (Fullscreen) atau berpindah tab/aplikasi!
+    </p>
+    <p style="font-size:0.84rem; color:#fbcfe8; margin-bottom:1.5rem;">
+      Jika mencapai <strong>3x pelanggaran</strong>, ujian langsung terkunci dan akun Anda <strong>DIBLOKIR</strong>.
+    </p>
+    <button type="button" class="btn btn-danger" style="width:100%; padding:0.85rem; font-weight:800;" onclick="reEnterFullscreen()">
+      Kembali ke Layar Penuh &amp; Lanjutkan Ujian
+    </button>
+  </div>
+</div>
+
+<div id="blockedOverlay" class="security-overlay" style="background: rgba(30, 5, 16, 0.99); z-index: 100000;">
+  <div class="security-box" style="border-color: #dc2626; background: #450a0a; max-width: 520px;">
+    <div style="font-size:2.75rem; color:#fca5a5; margin-bottom:0.5rem;"><i class="fa-solid fa-user-lock"></i></div>
+    <h2 style="color:#fca5a5; margin-bottom:0.5rem;">AKUN UJIAN TERBLOKIR!</h2>
+    <p id="blockedDetailText" style="font-size:0.9rem; color:#fecaca; margin-bottom:1.25rem; line-height:1.6;">
+      Anda telah melakukan 3 kali pelanggaran keamanan sehingga akses pengerjaan soal dikunci otomatis oleh sistem.
+    </p>
+    <div style="background:rgba(0,0,0,0.35); border:1px solid #f87171; border-radius:12px; padding:1rem; text-align:left; margin-bottom:1.25rem;">
+      <label style="display:block; font-size:0.82rem; color:#fde047; font-weight:700; margin-bottom:0.45rem;">
+        <i class="fa-solid fa-key"></i> Masukkan Token Buka Blokir Baru dari Proktor:
+      </label>
+      <input type="text" id="unblockTokenInput" placeholder="Masukkan 6 digit token baru..." style="text-transform:uppercase; font-weight:800; letter-spacing:2px; text-align:center; font-size:1.05rem;">
+      <div style="font-size:0.75rem; color:#fca5a5; margin-top:0.45rem;">
+        * Silakan melapor kepada Proktor ruangan untuk mendapatkan <strong>Token Baru Pembuka Blokir</strong>.
+      </div>
+    </div>
+    <div style="display:flex; gap:0.65rem; flex-wrap:wrap;">
+      <button type="button" class="btn btn-success" style="flex:1; padding:0.85rem; font-weight:800;" onclick="submitUnblockToken()">
+        <i class="fa-solid fa-unlock"></i> Verifikasi Token &amp; Buka Blokir
+      </button>
+      <button type="button" class="btn btn-outline" style="color:#fff; border-color:rgba(255,255,255,0.4);" onclick="window.location.href='index.html'">
+        Keluar ke Login
+      </button>
+    </div>
+  </div>
+</div>
+
+<div id="nextSubjectOverlay" class="security-overlay" style="background: linear-gradient(135deg, #500724 0%, #831843 100%); z-index: 99997;">
+  <div class="security-box" style="border-color: #22c55e; background: rgba(20, 45, 35, 0.96); max-width: 550px;">
+    <div style="font-size:2.5rem; color:#4ade80; margin-bottom:0.5rem;"><i class="fa-solid fa-circle-check"></i></div>
+    <h2 style="color:#fff; margin-bottom:0.4rem;">Mata Pelajaran Selesai!</h2>
+    <p id="completedSubjectSummary" style="font-size:0.92rem; color:#bbf7d0; margin-bottom:1rem; line-height:1.6;"></p>
+    <div style="background:rgba(0,0,0,0.28); border:1px solid #4ade80; border-radius:12px; padding:1rem; margin-bottom:1.35rem;">
+      <div style="font-size:0.78rem; color:#fde047; font-weight:700; text-transform:uppercase;">Mata Pelajaran Berikutnya di Sesi Ini:</div>
+      <div id="nextSubjectTitleLabel" style="font-size:1.2rem; font-weight:800; color:#fff; margin-top:0.25rem;">-</div>
+      <div id="nextSubjectQueueLabel" style="font-size:0.8rem; color:#cbd5e1; margin-top:0.25rem;">-</div>
+    </div>
+    <button type="button" class="btn btn-success" style="width:100%; padding:0.95rem; font-size:1rem; font-weight:800;" onclick="proceedToNextSubject()">
+      <i class="fa-solid fa-forward"></i> Lanjut ke Mata Pelajaran Berikutnya
+    </button>
+  </div>
+</div>
+
+<script src="shared-cbt.js"></script>
+<script>
+  let currentStudent = null;
+  let examQuestions = [];
+  let currentIndex = 0;
+  let doubtMap = {};
+  let remainingSeconds = 2700;
+  let timerInterval = null;
+  let syncInterval = null;
+  let isExamRunning = false;
+  let isExamLocked = false;
+  let fontSizePx = 16;
+  let guardsAttached = false;
+  let lastViolationAt = 0;
+
+  let sessionSubjectsQueue = [];
+  let currentSubjectIdx = 0;
+  let currentActiveSubject = '';
+
+  function shuffleArray(arr) {
+    const copy = [...arr];
+    for (let i = copy.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [copy[i], copy[j]] = [copy[j], copy[i]];
+    }
+    return copy;
+  }
+
+  function isFullscreenActive() {
+    return !!(
+      document.fullscreenElement ||
+      document.webkitFullscreenElement ||
+      document.mozFullScreenElement ||
+      document.msFullscreenElement
+    );
+  }
+
+  function requestFullScreenMode() {
+    const el = document.documentElement;
+    try {
+      if (el.requestFullscreen) {
+        const promise = el.requestFullscreen({ navigationUI: 'hide' });
+        if (promise && typeof promise.catch === 'function') {
+          promise.catch(() => el.requestFullscreen().catch(() => {}));
+        }
+      } else if (el.webkitRequestFullscreen) {
+        el.webkitRequestFullscreen();
+      } else if (el.mozRequestFullScreen) {
+        el.mozRequestFullScreen();
+      } else if (el.msRequestFullscreen) {
+        el.msRequestFullscreen();
+      }
+    } catch (err) {
+      console.warn('Gagal meminta mode fullscreen:', err);
+    }
+  }
+
+  function showBlockedScreen(studentId, reasonText) {
+    isExamRunning = false;
+    isExamLocked = true;
+    clearInterval(timerInterval);
+    clearInterval(syncInterval);
+    document.getElementById('examScreen').style.display = 'none';
+    document.getElementById('securityOverlay').style.display = 'none';
+    document.getElementById('readyFullscreenOverlay').style.display = 'none';
+    document.getElementById('nextSubjectOverlay').style.display = 'none';
+    if (reasonText) {
+      document.getElementById('blockedDetailText').textContent = reasonText;
+    }
+    document.getElementById('blockedOverlay').style.display = 'flex';
+  }
+
+  async function submitUnblockToken() {
+    const inputVal = (document.getElementById('unblockTokenInput').value || '').trim().toUpperCase();
+    if (!inputVal) return alert('Masukkan token baru dari Proktor terlebih dahulu!');
+
+    const uname = currentStudent ? currentStudent.username : (document.getElementById('loginUser').value || '').trim();
+    if (!uname) return alert('Data peserta tidak ditemukan.');
+
+    await syncSessionOnly(uname);
+    const db = getDB();
+    const sess = db.sessions[uname];
+    if (!sess) return alert('Sesi peserta tidak ditemukan.');
+
+    const expectedToken = (sess.unblockToken || '').trim().toUpperCase();
+    if (!expectedToken) {
+      return alert('Proktor belum merilis Token Buka Blokir untuk akun Anda. Silakan minta Proktor merilis token baru pada menu Proctoring.');
+    }
+    if (inputVal !== expectedToken) {
+      return alert('Token Buka Blokir tidak sesuai! Pastikan Anda memasukkan token terbaru dari Proktor.');
+    }
+
+    sess.status = 'Mengerjakan';
+    sess.violations = 0;
+    sess.unblockToken = '';
+    sess.violationLogs = sess.violationLogs || [];
+    sess.violationLogs.push(`[${new Date().toTimeString().slice(0, 8)}] Blokir dibuka menggunakan Token Proktor (${inputVal})`);
+    saveDB(db);
+
+    document.getElementById('unblockTokenInput').value = '';
+    document.getElementById('blockedOverlay').style.display = 'none';
+    document.getElementById('violationCounter').textContent = '0';
+
+    requestFullScreenMode();
+    if (currentStudent && examQuestions.length > 0) {
+      isExamLocked = false;
+      isExamRunning = true;
+      document.getElementById('examScreen').style.display = 'block';
+      startTimers();
+    } else {
+      startExamSecure(true);
+    }
+  }
+
+  function renderSessionMapelPills() {
+    const container = document.getElementById('sessionMapelPills');
+    if (!container) return;
+    if (sessionSubjectsQueue.length <= 1) {
+      container.innerHTML = '';
+      return;
+    }
+    const db = getDB();
+    const sess = currentStudent ? (db.sessions[currentStudent.username] || {}) : {};
+    const resMap = sess.subjectResults || {};
+
+    container.innerHTML = sessionSubjectsQueue.map((subj, idx) => {
+      const isDone = resMap[subj]?.status === 'Selesai' || idx < currentSubjectIdx;
+      const isAct = idx === currentSubjectIdx;
+      const cls = isDone ? 'done' : (isAct ? 'active' : '');
+      const icon = isDone ? '✓ ' : (isAct ? '▶ ' : `${idx + 1}. `);
+      return `<span class="mapel-step-pill ${cls}">${icon}${subj}</span>`;
+    }).join('');
+  }
+
+  function loadSubjectIntoExam(subjectName) {
+    const db = getDB();
+    currentActiveSubject = subjectName;
+    currentIndex = 0;
+    doubtMap = {};
+
+    const filteredBySubject = (db.questions || []).filter(q => (q.subject || db.settings.subject) === subjectName);
+
+    let qs = JSON.parse(JSON.stringify(filteredBySubject));
+    if (db.settings.shuffleQuestions) qs = shuffleArray(qs);
+    if (db.settings.shuffleOptions) {
+      qs.forEach(q => {
+        if (q.type === 'PG' && Array.isArray(q.options)) q.options = shuffleArray(q.options);
+      });
+    }
+    examQuestions = qs;
+
+    const sess = db.sessions[currentStudent.username];
+    const hasMoreSubjects = currentSubjectIdx < sessionSubjectsQueue.length - 1;
+    const submitBtn = document.getElementById('btnSubmitSubject');
+    if (submitBtn) {
+      submitBtn.innerHTML = hasMoreSubjects
+        ? `<i class="fa-solid fa-check"></i> Selesai Mapel Ini (${currentSubjectIdx + 1}/${sessionSubjectsQueue.length})`
+        : `<i class="fa-solid fa-paper-plane"></i> Selesai &amp; Kumpulkan Ujian`;
+    }
+
+    document.getElementById('exSubject').textContent = `${db.settings.examTitle} • ${subjectName} (Mapel ${currentSubjectIdx + 1}/${sessionSubjectsQueue.length})`;
+    document.getElementById('exStudentInfo').textContent = `${currentStudent.name} (${currentStudent.username} - ${currentStudent.kelas})`;
+    document.getElementById('violationCounter').textContent = sess.violations || 0;
+
+    renderSessionMapelPills();
+    renderNavGrid();
+    renderCurrentQuestion();
+  }
+
+  async function startExamSecure(skipTokenCheck = false) {
+    const db = getDB();
+    const uname = document.getElementById('loginUser').value.trim();
+    const pass = document.getElementById('loginPass').value.trim();
+    const token = document.getElementById('loginToken').value.trim().toUpperCase();
+
+    const user = (db.users || []).find(u => u.username === uname && u.password === pass && u.role === 'Siswa');
+    if (!user) return alert('Nomor peserta atau kata sandi salah!');
+
+    await syncSessionOnly(uname);
+    const freshDb = getDB();
+    const existingSess = freshDb.sessions[uname];
+    if (existingSess && existingSess.status === 'Diblokir') {
+      currentStudent = user;
+      document.getElementById('loginScreen').style.display = 'none';
+      showBlockedScreen(uname, 'Akun Anda berstatus DIBLOKIR karena pelanggaran keamanan. Masukkan Token Baru dari Proktor untuk membuka blokir.');
+      return;
+    }
+
+    if (!skipTokenCheck && token !== (freshDb.settings.activeToken || '').toUpperCase()) {
+      return alert('Token ujian tidak valid atau belum dirilis panitia!');
+    }
+
+    const meta = JSON.parse(localStorage.getItem('CBT_SESI_RUANG_META_V1_SMP8B') || 'null');
+    if (meta) {
+      const roomObj = (meta.roomsList || []).find(r => r.name === user.ruang);
+      if (roomObj && typeof canClassAccessRoomOrSession === 'function' && !canClassAccessRoomOrSession(roomObj, user.kelas)) {
+        return alert(`Ruangan ujian "${user.ruang}" tidak dibuka untuk kelas ${user.kelas}. Hubungi Admin ujian.`);
+      }
+      const sesiObj = (meta.sessionsList || []).find(s => formatSessionScheduleLabel(s) === user.sesi || `${s.name} (${s.start} - ${s.end})` === user.sesi || s.name === user.sesi);
+      if (sesiObj && typeof canClassAccessRoomOrSession === 'function' && !canClassAccessRoomOrSession(sesiObj, user.kelas)) {
+        return alert(`Sesi ujian "${user.sesi}" tidak dibuka untuk kelas ${user.kelas}. Hubungi Admin ujian.`);
+      }
+    }
+
+    const activeSubjectsForSession = getSessionActiveSubjects(user.sesi, freshDb, user.kelas);
+    if (!activeSubjectsForSession || activeSubjectsForSession.length === 0) {
+      return alert(`Tidak ada mata pelajaran aktif yang sesuai dengan jenjang/kelas Anda (${user.kelas}) pada sesi "${user.sesi}". Silakan hubungi Panitia/Admin ujian.`);
+    }
+    sessionSubjectsQueue = activeSubjectsForSession;
+
+    if (existingSess && existingSess.status === 'Selesai') {
+      alert('Anda sudah menyelesaikan seluruh ujian sesi ini. Silakan hubungi pengawas/guru.');
+      window.location.href = 'index.html';
+      return;
+    }
+
+    const resMap = (existingSess && existingSess.subjectResults) ? existingSess.subjectResults : {};
+    let startIdx = sessionSubjectsQueue.findIndex(subj => resMap[subj]?.status !== 'Selesai');
+    if (startIdx === -1) startIdx = 0;
+    currentSubjectIdx = startIdx;
+
+    requestFullScreenMode();
+
+    currentStudent = user;
+    isExamRunning = true;
+    isExamLocked = false;
+    document.body.classList.add('exam-active');
+
+    if (!freshDb.sessions[uname]) {
+      freshDb.sessions[uname] = {
+        studentId: uname, name: user.name, kelas: user.kelas, idKelas: user.idKelas || '-', ruang: user.ruang,
+        status: 'Mengerjakan', progress: 0, violations: 0, violationLogs: [],
+        extraMinutes: 0, broadcastMsg: '', unblockToken: '', answers: {}, essayScores: {},
+        autoScore: 0, essayScore: 0, finalScore: 0, submittedAt: null, subjectResults: {}
+      };
+    } else {
+      freshDb.sessions[uname].status = 'Mengerjakan';
+    }
+    saveDB(freshDb);
+
+    remainingSeconds = ((freshDb.settings.durationMinutes || 45) + (freshDb.sessions[uname].extraMinutes || 0)) * 60;
+
+    document.getElementById('loginScreen').style.display = 'none';
+    document.getElementById('examScreen').style.display = 'block';
+
+    loadSubjectIntoExam(sessionSubjectsQueue[currentSubjectIdx]);
+    startTimers();
+    attachSecurityGuards();
+
+    setTimeout(() => {
+      if (isExamRunning && !isExamLocked && !isFullscreenActive()) {
+        document.getElementById('securityReason').textContent =
+          'Browser memerlukan konfirmasi klik Anda untuk mengunci layar penuh (Fullscreen) sebelum mengerjakan soal.';
+        document.getElementById('securityOverlay').style.display = 'flex';
+      }
+    }, 350);
+  }
+
+  function attachSecurityGuards() {
+    if (guardsAttached) return;
+    guardsAttached = true;
+
+    document.addEventListener('visibilitychange', () => {
+      if (isExamRunning && !isExamLocked && document.hidden) {
+        triggerViolation('Terdeteksi berpindah tab browser atau menyembunyikan layar ujian!');
+      }
+    });
+
+    window.addEventListener('blur', () => {
+      if (isExamRunning && !isExamLocked) {
+        triggerViolation('Jendela ujian kehilangan fokus (membuka aplikasi lain / split screen)!');
+      }
+    });
+
+    const handleFullscreenExit = () => {
+      if (isExamRunning && !isExamLocked && !isFullscreenActive()) {
+        triggerViolation('Keluar dari mode layar penuh (Fullscreen)!');
+      }
+    };
+    document.addEventListener('fullscreenchange', handleFullscreenExit);
+    document.addEventListener('webkitfullscreenchange', handleFullscreenExit);
+    document.addEventListener('msfullscreenchange', handleFullscreenExit);
+
+    document.addEventListener('keydown', (e) => {
+      if (!isExamRunning || isExamLocked) return;
+      if (
+        e.key === 'F12' ||
+        e.key === 'Escape' ||
+        (e.ctrlKey && ['c', 'v', 'x', 'u', 's', 'p', 't', 'n', 'w'].includes(e.key.toLowerCase())) ||
+        (e.altKey && e.key === 'Tab')
+      ) {
+        e.preventDefault();
+        triggerViolation('Menggunakan tombol pintas terlarang (' + e.key + ')!');
+      }
+    });
+
+    window.onbeforeunload = function() {
+      if (isExamRunning && !isExamLocked) {
+        return 'Ujian sedang berlangsung! Meninggalkan halaman akan dianggap pelanggaran.';
+      }
+    };
+  }
+
+  function triggerViolation(reason) {
+    if (!isExamRunning || isExamLocked || !currentStudent) return;
+    const nowMs = Date.now();
+    if (nowMs - lastViolationAt < 1200) return;
+    lastViolationAt = nowMs;
+
+    const db = getDB();
+    const sess = db.sessions[currentStudent.username];
+    if (!sess) return;
+
+    sess.violations = (sess.violations || 0) + 1;
+    const now = new Date().toTimeString().slice(0, 8);
+    sess.violationLogs = sess.violationLogs || [];
+    sess.violationLogs.push(`[${now}] ${reason}`);
+
+    document.getElementById('violationCounter').textContent = sess.violations;
+
+    const maxViol = 3;
+    if (sess.violations >= maxViol) {
+      sess.status = 'Diblokir';
+      if (!sess.unblockToken) {
+        sess.unblockToken = generateCbtToken(6);
+      }
+      saveDB(db);
+      showBlockedScreen(
+        currentStudent.username,
+        `Pelanggaran ke-${sess.violations}/3: ${reason}. Layar soal telah dikunci otomatis. Masukkan Token Baru dari Proktor untuk membuka blokir.`
+      );
+      return;
+    }
+
+    isExamLocked = true;
+    document.getElementById('examScreen').style.display = 'none';
+    saveDB(db);
+
+    document.getElementById('securityReason').textContent =
+      `${reason} (Pelanggaran ke-${sess.violations} dari maksimal ${maxViol}x)`;
+    document.getElementById('securityOverlay').style.display = 'flex';
+  }
+
+  function reEnterFullscreen() {
+    requestFullScreenMode();
+    document.getElementById('securityOverlay').style.display = 'none';
+    isExamLocked = false;
+    document.getElementById('examScreen').style.display = 'block';
+  }
+
+  function startTimers() {
+    clearInterval(timerInterval);
+    clearInterval(syncInterval);
+
+    timerInterval = setInterval(() => {
+      if (!isExamRunning || isExamLocked) return;
+      remainingSeconds--;
+      if (remainingSeconds <= 0) {
+        clearInterval(timerInterval);
+        alert('Waktu ujian telah habis! Jawaban Anda akan dikumpulkan secara otomatis.');
+        submitExam(true);
+        return;
+      }
+      const m = Math.floor(remainingSeconds / 60);
+      const s = remainingSeconds % 60;
+      document.getElementById('timerDisplay').textContent = `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+    }, 1000);
+
+    syncInterval = setInterval(() => {
+      if (!currentStudent) return;
+      syncSessionOnly(currentStudent.username, () => {
+        if (!currentStudent) return;
+        const db = getDB();
+        const sess = db.sessions[currentStudent.username];
+        if (!sess) return;
+
+        if (sess.status === 'Diblokir' && !isExamLocked) {
+          showBlockedScreen(
+            currentStudent.username,
+            'Sesi ujian Anda telah DIBLOKIR oleh Proktor/Sistem. Masukkan Token Baru dari Proktor untuk melanjutkan.'
+          );
+          return;
+        }
+        if (sess.extraMinutes > 0 && isExamRunning) {
+          remainingSeconds += sess.extraMinutes * 60;
+          sess.extraMinutes = 0;
+          saveDB(db);
+          showCBTNotification('info', 'Tambahan Waktu', 'Proktor telah menambahkan perpanjangan waktu ujian untuk Anda!');
+        }
+        if (sess.broadcastMsg && isExamRunning) {
+          document.getElementById('broadcastText').textContent = sess.broadcastMsg;
+          document.getElementById('broadcastBanner').style.display = 'block';
+        }
+      });
+    }, 6000);
+  }
+
+  function dismissBroadcast() {
+    const db = getDB();
+    if (db.sessions[currentStudent.username]) {
+      db.sessions[currentStudent.username].broadcastMsg = '';
+      saveDB(db);
+    }
+    document.getElementById('broadcastBanner').style.display = 'none';
+  }
+
+  function changeFont(delta) {
+    fontSizePx = Math.min(24, Math.max(13, fontSizePx + delta));
+    document.getElementById('questionArea').style.fontSize = fontSizePx + 'px';
+  }
+
+  function hasValidAnswer(val) {
+    return val !== undefined && val !== null && String(val).trim() !== '';
+  }
+
+  function renderNavGrid() {
+    const db = getDB();
+    const ans = db.sessions[currentStudent.username]?.answers || {};
+    document.getElementById('navGrid').innerHTML = examQuestions.map((q, idx) => {
+      let cls = 'num-btn';
+      if (idx === currentIndex) cls += ' current';
+      if (doubtMap[q.id]) {
+        cls += ' doubt';
+      } else if (hasValidAnswer(ans[q.id])) {
+        cls += ' answered';
+      }
+      return `<button type="button" class="${cls}" onclick="jumpToQ(${idx})">${idx + 1}</button>`;
+    }).join('');
+  }
+
+  function jumpToQ(idx) {
+    currentIndex = idx;
+    renderCurrentQuestion();
+    renderNavGrid();
+  }
+
+  function navigateQ(step) {
+    const next = currentIndex + step;
+    if (next >= 0 && next < examQuestions.length) {
+      jumpToQ(next);
+    }
+  }
+
+  function toggleDoubt() {
+    const q = examQuestions[currentIndex];
+    doubtMap[q.id] = !doubtMap[q.id];
+    renderNavGrid();
+  }
+
+  function saveAnswer(qId, val) {
+    const db = getDB();
+    const sess = db.sessions[currentStudent.username];
+    sess.answers[qId] = val;
+
+    if (hasValidAnswer(val) && doubtMap[qId]) {
+      delete doubtMap[qId];
+    }
+
+    const answeredCount = examQuestions.filter(q => hasValidAnswer(sess.answers[q.id])).length;
+    sess.progress = examQuestions.length > 0 ? Math.round((answeredCount / examQuestions.length) * 100) : 100;
+    saveDB(db, { debounceMs: 1500 });
+    renderNavGrid();
+  }
+
+  function renderCurrentQuestion() {
+    const q = examQuestions[currentIndex];
+    if (!q) {
+      document.getElementById('questionText').innerHTML = '<div class="alert alert-warn">Belum ada soal tersedia pada mata pelajaran ini.</div>';
+      document.getElementById('answerContainer').innerHTML = '';
+      return;
+    }
+    const db = getDB();
+    const savedAns = db.sessions[currentStudent.username]?.answers[q.id] || '';
+
+    document.getElementById('qNumLabel').textContent = `${currentIndex + 1} / ${examQuestions.length}`;
+    document.getElementById('qTypeLabel').textContent = q.type;
+    const qTextEl = document.getElementById('questionText');
+    qTextEl.classList.add('cbt-rich-content');
+    qTextEl.innerHTML = sanitizeCbtRichHtml(q.text);
+
+    const mediaDiv = document.getElementById('mediaContainer');
+    if (q.mediaType === 'image' && q.mediaUrl) {
+      mediaDiv.innerHTML = `
+        <div style="text-align:center; background:#fff; border:1px solid #fbcfe8; border-radius:10px; padding:0.5rem;">
+          <img src="${q.mediaUrl}" class="cbt-img-zoomable" onclick="openCbtImageZoom(this.src)" style="max-width:100%; border-radius:8px; max-height:300px;" alt="Gambar Soal">
+          <div style="font-size:0.72rem; color:var(--muted); margin-top:4px;"><i class="fa-solid fa-magnifying-glass-plus"></i> Klik gambar untuk memperbesar</div>
+        </div>`;
+    } else if (q.mediaType === 'audio' && q.mediaUrl) mediaDiv.innerHTML = `<audio controls src="${q.mediaUrl}" style="width:100%;"></audio>`;
+    else if (q.mediaType === 'video' && q.mediaUrl) mediaDiv.innerHTML = `<video controls src="${q.mediaUrl}" style="max-width:100%; border-radius:8px;"></video>`;
+    else mediaDiv.innerHTML = '';
+
+    const container = document.getElementById('answerContainer');
+    const letters = ['A', 'B', 'C', 'D', 'E'];
+
+    if (q.type === 'PGK') {
+      const selectedList = savedAns ? savedAns.split('||').map(x => normalizeAnswerValue(x)) : [];
+      container.innerHTML = `
+        <div style="font-size:0.82rem; color:#9d174d; background:#fdf2f8; border:1px solid #fbcfe8; padding:0.5rem 0.75rem; border-radius:8px; margin-bottom:0.65rem; font-weight:600;">
+          <i class="fa-solid fa-square-check"></i> Pilihan Ganda Kompleks: Klik untuk memilih lebih dari satu jawaban yang benar.
+        </div>
+      ` + q.options.map((opt, idx) => {
+        const isSel = selectedList.includes(normalizeAnswerValue(opt));
+        return `
+        <div class="option-item ${isSel ? 'selected' : ''}" onclick="toggleOptionPGKByIndex(${idx})">
+          <div class="option-letter" style="border-radius:6px;">${isSel ? '<i class="fa-solid fa-check"></i>' : letters[idx]}</div>
+          <div class="cbt-rich-content" style="flex:1;">${sanitizeCbtRichHtml(opt)}</div>
+        </div>
+      `;
+      }).join('');
+    } else if (q.type === 'PG' || q.type === 'BS') {
+      container.innerHTML = q.options.map((opt, idx) => {
+        const isSel = normalizeAnswerValue(savedAns) === normalizeAnswerValue(opt);
+        return `
+        <div class="option-item ${isSel ? 'selected' : ''}" onclick="selectOptionByIndex(${idx})">
+          <div class="option-letter">${q.type === 'PG' ? letters[idx] : (idx === 0 ? 'B' : 'S')}</div>
+          <div class="cbt-rich-content" style="flex:1;">${sanitizeCbtRichHtml(opt)}</div>
+        </div>
+      `;
+      }).join('');
+    } else if (q.type === 'ISIAN') {
+      container.innerHTML = `
+        <input type="text" value="${savedAns}" placeholder="Ketik jawaban singkat Anda di sini..." oninput="saveAnswer('${q.id}', this.value)">
+      `;
+    } else if (q.type === 'JODOH') {
+      const rightChoices = shuffleArray((q.pairs || []).map(p => p.right));
+      const currentPairs = {};
+      if (savedAns) {
+        savedAns.split(' | ').forEach(item => {
+          const [l, r] = item.split('->');
+          if (l && r) currentPairs[l] = r;
+        });
+      }
+      container.innerHTML = (q.pairs || []).map((p, idx) => `
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:0.75rem; align-items:center; margin-bottom:0.6rem; background:#f8fafc; padding:0.6rem; border-radius:8px;">
+          <div><strong>${idx+1}. ${p.left}</strong></div>
+          <select class="jodoh-sel" data-left="${p.left}" onchange="saveJodohAnswer('${q.id}')">
+            <option value="">-- Pilih Pasangan --</option>
+            ${rightChoices.map(rc => `<option value="${rc}" ${currentPairs[p.left] === rc ? 'selected' : ''}>${rc}</option>`).join('')}
+          </select>
+        </div>
+      `).join('');
+    } else if (q.type === 'ESAI') {
+      container.innerHTML = `
+        <textarea rows="5" placeholder="Tuliskan uraian jawaban esai Anda dengan jelas..." oninput="saveAnswer('${q.id}', this.value)">${savedAns}</textarea>
+      `;
+    }
+
+    document.getElementById('btnPrev').disabled = currentIndex === 0;
+    document.getElementById('btnNext').disabled = currentIndex === examQuestions.length - 1;
+  }
+
+  function selectOption(qId, opt) {
+    saveAnswer(qId, opt);
+    renderCurrentQuestion();
+  }
+
+  function selectOptionByIndex(optIdx) {
+    const q = examQuestions[currentIndex];
+    if (!q || !Array.isArray(q.options) || q.options[optIdx] === undefined) return;
+    selectOption(q.id, q.options[optIdx]);
+  }
+
+  function toggleOptionPGKByIndex(optIdx) {
+    const q = examQuestions[currentIndex];
+    if (!q || !Array.isArray(q.options) || q.options[optIdx] === undefined) return;
+    const db = getDB();
+    const curAns = db.sessions[currentStudent.username]?.answers[q.id] || '';
+    const existing = curAns ? curAns.split('||').map(x => x.trim()).filter(Boolean) : [];
+    const targetVal = q.options[optIdx];
+    const targetNorm = normalizeAnswerValue(targetVal);
+    const foundIdx = existing.findIndex(x => normalizeAnswerValue(x) === targetNorm);
+    if (foundIdx >= 0) {
+      existing.splice(foundIdx, 1);
+    } else {
+      existing.push(targetVal);
+    }
+    saveAnswer(q.id, existing.join(' || '));
+    renderCurrentQuestion();
+  }
+
+  function saveJodohAnswer(qId) {
+    const selects = document.querySelectorAll('.jodoh-sel');
+    const parts = [];
+    selects.forEach(s => {
+      if (s.value) parts.push(`${s.dataset.left}->${s.value}`);
+    });
+    saveAnswer(qId, parts.join(' | '));
+  }
+
+  async function submitExam(autoSubmit) {
+    const hasMoreSubjects = !autoSubmit && (currentSubjectIdx < sessionSubjectsQueue.length - 1);
+
+    if (!autoSubmit) {
+      const dbCheck = getDB();
+      const ansCheck = dbCheck.sessions[currentStudent.username]?.answers || {};
+      const answeredTotal = examQuestions.filter(q => hasValidAnswer(ansCheck[q.id])).length;
+      const unansweredTotal = Math.max(0, examQuestions.length - answeredTotal);
+      const statusSoalInfo = unansweredTotal > 0
+        ? `<br><br><span style="color:#dc2626; font-weight:700;">Perhatian: Masih ada ${unansweredTotal} dari ${examQuestions.length} soal yang belum dijawab.</span>`
+        : `<br><br><span style="color:#16a34a; font-weight:700;">Semua soal (${answeredTotal}/${examQuestions.length}) sudah dijawab.</span>`;
+
+      const nextInfo = hasMoreSubjects
+        ? `<br><span style="color:#0284c7; font-weight:600;">Setelah ini Anda akan melanjutkan ke mata pelajaran berikutnya: <strong>${sessionSubjectsQueue[currentSubjectIdx + 1]}</strong>.</span>`
+        : '';
+
+      const ok = await showCBTConfirm({
+        type: 'info',
+        title: hasMoreSubjects ? `Selesaikan Mapel ${currentActiveSubject}?` : 'Konfirmasi Selesai Ujian',
+        message: `Apakah semua soal <strong>${currentActiveSubject}</strong> sudah dikerjakan? Kalau sudah tekan <strong>Yes</strong>, kalau belum tekan <strong>No</strong>.${statusSoalInfo}${nextInfo}`,
+        confirmText: 'Yes',
+        cancelText: 'No'
+      });
+      if (!ok) return;
+    }
+
+    const db = getDB();
+    const sess = db.sessions[currentStudent.username];
+    const activeSubject = currentActiveSubject || db.settings.subject || 'Informatika & Literasi Digital';
+    const m = getStudentSubjectMetrics(sess, activeSubject, db);
+    const nowStr = new Date().toLocaleString('id-ID');
+
+    sess.subjectResults = sess.subjectResults || {};
+    sess.subjectResults[activeSubject] = {
+      autoScore: m.autoScore,
+      essayScore: m.essayScore,
+      earnedPoints: m.earnedPoints,
+      maxPoints: m.maxPoints,
+      finalScore: m.finalScore,
+      answeredCount: m.answeredCount,
+      status: 'Selesai',
+      submittedAt: nowStr
+    };
+
+    sess.autoScore = m.autoScore;
+    sess.essayScore = m.essayScore;
+    sess.finalScore = m.finalScore;
+
+    if (hasMoreSubjects) {
+      isExamLocked = true;
+      sess.status = 'Mengerjakan';
+      sess.progress = 0;
+      saveDB(db);
+
+      const nextSubj = sessionSubjectsQueue[currentSubjectIdx + 1];
+      document.getElementById('examScreen').style.display = 'none';
+      document.getElementById('completedSubjectSummary').innerHTML =
+        `Jawaban untuk mata pelajaran <strong>${activeSubject}</strong> (${m.answeredCount}/${examQuestions.length} soal terjawab) telah berhasil disimpan.`;
+      document.getElementById('nextSubjectTitleLabel').textContent = nextSubj;
+      document.getElementById('nextSubjectQueueLabel').textContent =
+        `Urutan Mapel Sesi: ${currentSubjectIdx + 2} dari ${sessionSubjectsQueue.length} Mata Pelajaran`;
+      document.getElementById('nextSubjectOverlay').style.display = 'flex';
+      return;
+    }
+
+    isExamRunning = false;
+    isExamLocked = false;
+    window.onbeforeunload = null;
+    clearInterval(timerInterval);
+    clearInterval(syncInterval);
+
+    sess.status = 'Selesai';
+    sess.progress = 100;
+    sess.submittedAt = nowStr;
+    saveDB(db);
+
+    try {
+      if (document.fullscreenElement) await document.exitFullscreen().catch(() => {});
+      else if (document.webkitFullscreenElement) document.webkitExitFullscreen();
+      else if (document.msFullscreenElement) document.msExitFullscreen();
+    } catch (e) {}
+
+    sessionStorage.removeItem('CBT_AUTO_LOGIN_SISWA');
+    showCBTNotification('success', 'Seluruh Ujian Selesai!', 'Semua jawaban mata pelajaran sesi ini telah berhasil disimpan. Mengalihkan ke menu login...', 2600);
+    setTimeout(() => {
+      window.location.href = 'index.html';
+    }, 1300);
+  }
+
+  function proceedToNextSubject() {
+    currentSubjectIdx++;
+    requestFullScreenMode();
+    document.getElementById('nextSubjectOverlay').style.display = 'none';
+    document.getElementById('examScreen').style.display = 'block';
+    isExamLocked = false;
+    loadSubjectIntoExam(sessionSubjectsQueue[currentSubjectIdx]);
+  }
+</script>
+
+<script>
+  function confirmEnterFullscreenAndStart() {
+    requestFullScreenMode();
+    document.getElementById('readyFullscreenOverlay').style.display = 'none';
+    if (typeof startExamSecure === 'function') {
+      startExamSecure();
+    }
+  }
+
+  window.addEventListener('DOMContentLoaded', () => {
+    syncFromMySQL(() => {
+      const params = new URLSearchParams(window.location.search);
+      const autoData = JSON.parse(sessionStorage.getItem('CBT_AUTO_LOGIN_SISWA') || 'null');
+      if (params.get('autostart') === '1' && autoData) {
+        sessionStorage.removeItem('CBT_AUTO_LOGIN_SISWA');
+        const uEl = document.getElementById('loginUser');
+        const pEl = document.getElementById('loginPass');
+        const tEl = document.getElementById('loginToken');
+        if (uEl && pEl && tEl) {
+          uEl.value = autoData.username;
+          pEl.value = autoData.password;
+          tEl.value = autoData.token;
+
+          const db = getDB();
+          const foundUser = (db.users || []).find(u => u.username === autoData.username);
+          const displayName = foundUser ? `${foundUser.name} (${foundUser.kelas || '-'})` : autoData.username;
+          const activeQueue = foundUser ? getSessionActiveSubjects(foundUser.sesi, db) : [db.settings.subject || 'Ujian CBT'];
+
+          document.getElementById('readyStudentSummary').textContent = `Peserta: ${displayName}`;
+          document.getElementById('readySubjectQueueInfo').innerHTML =
+            `<strong>Mata Pelajaran Ujian Sesi Ini (${activeQueue.length} Mapel):</strong><br>${activeQueue.map((m, i) => `${i + 1}. ${m}`).join(' &bull; ')}`;
+          document.getElementById('readyFullscreenOverlay').style.display = 'flex';
+        }
+      }
+    });
+  });
+</script>
+</body>
+</html>

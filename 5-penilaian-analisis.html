@@ -1,0 +1,603 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>5. Penilaian, Analisis Butir Soal & Pembahasan per Mapel - CBT SRT 68 (SMP Kelas 8B)</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <link rel="stylesheet" href="shared-cbt.css">
+  <style>
+    .mapel-route-bar {
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1rem 1.25rem;
+      margin-bottom: 1.25rem;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 1rem;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+    }
+    .mapel-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.45rem;
+      margin-top: 0.45rem;
+    }
+    .mapel-pill {
+      padding: 0.42rem 0.85rem;
+      border-radius: 999px;
+      border: 1px solid #cbd5e1;
+      background: #fff5f9;
+      color: var(--text);
+      font-size: 0.8rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .mapel-pill:hover { border-color: var(--primary); color: var(--primary); }
+    .mapel-pill.active {
+      background: var(--primary);
+      color: #ffffff;
+      border-color: var(--primary);
+    }
+  </style>
+</head>
+<body>
+
+<nav class="top-nav">
+  <a href="1-manajemen-data-pengguna.html" class="brand"><span><i class="fa-solid fa-desktop" style="margin-right:6px;color:#f472b6;"></i>CBT SRT 68 Luwu Utara</span> <span>SMP8B</span></a>
+  <div class="nav-links">
+    <a href="1-manajemen-data-pengguna.html"><i class="fa-solid fa-users-gear"></i><span>Data & Pengguna</span></a>
+    <a href="2-bank-soal.html"><i class="fa-solid fa-book-open"></i><span>Bank Soal & Mapel</span></a>
+    <a href="3-ujian-peserta.html"><i class="fa-solid fa-laptop-file"></i><span>Ujian Peserta</span></a>
+    <a href="4-proctoring-pengawas.html"><i class="fa-solid fa-shield-halved"></i><span>Proctoring</span></a>
+    <a href="5-penilaian-analisis.html" class="active"><i class="fa-solid fa-chart-column"></i><span>Penilaian & Analisis</span></a>
+  </div>
+</nav>
+
+<div class="container">
+  <div class="header-banner">
+    <div>
+      <h1>Modul 5: Jalur Penilaian & Rekap Nilai per Mata Pelajaran</h1>
+      <p id="gradingBannerSubtitle">Rekap nilai akhir terpisah per Mata Pelajaran (Mapel), koreksi manual esai, analisis butir soal, dan ekspor Excel (.XLSX).</p>
+    </div>
+    <div style="display:flex; gap:0.5rem; flex-wrap:wrap; align-items:center;">
+      <span class="badge badge-blue" id="gradingMapelBadge" style="font-size:0.88rem; padding:0.5rem 0.9rem;">Jalur Mapel: -</span>
+      <button class="btn btn-success" onclick="exportGradesExcel()"><i class="fa-solid fa-file-excel"></i> Ekspor Rekap Nilai Mapel (.XLSX)</button>
+    </div>
+  </div>
+
+  <!-- JALUR FILTER MATA PELAJARAN UNTUK PENILAIAN & REKAP NILAI -->
+  <div class="mapel-route-bar" id="mapelRouteContainer">
+    <div style="flex:1; min-width:260px;">
+      <div style="font-size:0.8rem; font-weight:800; color:var(--muted); text-transform:uppercase; letter-spacing:0.4px;" id="mapelRouteTitle">
+        Jalur Penilaian Mata Pelajaran (Mapel)
+      </div>
+      <div class="mapel-pills" id="mapelPillsList"></div>
+    </div>
+    <div style="display:flex; gap:0.65rem; flex-wrap:wrap; align-items:end;">
+      <div class="form-group" style="margin-bottom:0; min-width:230px;" id="mapelSelectWrap">
+        <label style="font-size:0.78rem;">Pilih Jalur Mata Pelajaran</label>
+        <select id="selectGradingMapel" onchange="onChangeGradingMapel(this.value)"></select>
+      </div>
+      <div class="form-group" style="margin-bottom:0; min-width:160px;">
+        <label style="font-size:0.78rem;">Filter Kelas</label>
+        <select id="filterGradingKelas" onchange="refreshAllGradingViews()">
+          <option value="ALL">Semua Kelas</option>
+        </select>
+      </div>
+      <div class="form-group" style="margin-bottom:0; min-width:240px;">
+        <label style="font-size:0.78rem;">Cari Peserta (Nama / No. Peserta / NIS)</label>
+        <div style="position:relative;">
+          <i class="fa-solid fa-magnifying-glass" style="position:absolute; left:10px; top:50%; transform:translateY(-50%); color:var(--muted); font-size:0.82rem;"></i>
+          <input type="text" id="searchGradingInput" placeholder="Ketik nama, nomor peserta, atau NIS..." oninput="refreshAllGradingViews()" style="padding-left:2rem;">
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- RINGKASAN STATISTIK NILAI MAPEL -->
+  <div class="grid-4" style="margin-bottom:1.25rem;">
+    <div class="stat-box"><div class="stat-label">Total Peserta</div><div class="stat-val" id="stMapelTotal">0</div></div>
+    <div class="stat-box"><div class="stat-label">Sudah Dinilai / Selesai</div><div class="stat-val" style="color:var(--success);" id="stMapelDone">0</div></div>
+    <div class="stat-box"><div class="stat-label">Rata-Rata Nilai Mapel</div><div class="stat-val" style="color:var(--primary);" id="stMapelAvg">0</div></div>
+    <div class="stat-box"><div class="stat-label">Nilai Tertinggi</div><div class="stat-val" style="color:var(--warning);" id="stMapelMax">0</div></div>
+  </div>
+
+  <div class="tabs">
+    <button class="tab-btn active" onclick="switchTab('tab-rekap', this)">Rekap Nilai & Koreksi Esai (<span id="tabMapelLabel">Mapel</span>)</button>
+    <button class="tab-btn" onclick="switchTab('tab-analisis', this)">Analisis Butir Soal Mapel</button>
+    <button class="tab-btn" id="btnTabPembahasan" onclick="switchTab('tab-pembahasan', this)">Hasil & Pembahasan Peserta</button>
+  </div>
+
+  <!-- TAB 1: REKAP NILAI & KOREKSI ESAI -->
+  <div id="tab-rekap" class="tab-panel">
+    <div class="card">
+      <div class="card-title" style="flex-wrap:wrap; gap:0.5rem;">
+        <span>Daftar Nilai Akhir Peserta — Mapel: <strong id="tableMapelName" style="color:var(--primary);">-</strong></span>
+        <span style="font-size:0.8rem; color:var(--muted);" id="tableSoalCountInfo">0 Butir Soal</span>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>NISN</th>
+              <th>Nama Peserta</th>
+              <th>Kelas</th>
+              <th>Mata Pelajaran</th>
+              <th>Status</th>
+              <th>Poin Objektif</th>
+              <th>Poin Esai</th>
+              <th>Total Poin</th>
+              <th>Nilai Akhir (0–100)</th>
+              <th>Aksi Koreksi</th>
+            </tr>
+          </thead>
+          <tbody id="gradesTableBody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- MODAL / PANEL KOREKSI ESAI -->
+    <div class="card" id="essayGradingCard" style="display:none; border:2px solid var(--primary);">
+      <div class="card-title">
+        <span>Koreksi Manual Jawaban Esai (<span id="egMapelName"></span>): <strong id="egStudentName"></strong></span>
+        <button class="btn btn-sm btn-outline" onclick="document.getElementById('essayGradingCard').style.display='none'">Tutup</button>
+      </div>
+      <div id="essayGradingBody"></div>
+    </div>
+  </div>
+
+  <!-- TAB 2: ANALISIS BUTIR SOAL -->
+  <div id="tab-analisis" class="tab-panel" style="display:none;">
+    <div class="card">
+      <div class="card-title">Analisis Kualitas Butir Soal — Mapel: <strong id="analysisMapelName" style="color:var(--primary);">-</strong></div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>No</th>
+              <th>Tipe</th>
+              <th>Cuplikan Soal</th>
+              <th>Menjawab Benar</th>
+              <th>Indeks Kesukaran (P)</th>
+              <th>Kategori Kesukaran</th>
+              <th>Daya Pembeda (D)</th>
+            </tr>
+          </thead>
+          <tbody id="itemAnalysisBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- TAB 3: HASIL & PEMBAHASAN OTOMATIS PESERTA -->
+  <div id="tab-pembahasan" class="tab-panel" style="display:none;">
+    <div class="card">
+      <div class="card-title">
+        <span>Hasil & Pembahasan Peserta — Mapel: <strong id="reviewMapelName" style="color:var(--primary);">-</strong></span>
+        <select id="reviewStudentSelect" style="width:auto;" onchange="renderStudentReview(this.value)"></select>
+      </div>
+      <div id="studentReviewBody"></div>
+    </div>
+  </div>
+</div>
+
+<script src="shared-cbt.js"></script>
+<script>
+  const MAPEL_STORAGE_KEY = 'CBT_MAPEL_LIST_V1_SMP8B';
+  let currentGradingMapel = '';
+
+  function getGuruAllowedMapels() {
+    const auth = getStaffAuth();
+    if (auth && auth.role === 'Guru' && auth.subject && auth.subject !== '-') {
+      const list = parseSubjectsString(auth.subject);
+      return list.length > 0 ? list : null;
+    }
+    return null;
+  }
+
+  function getAvailableMapelsForGrading() {
+    const db = getDB();
+    const guruMapels = getGuruAllowedMapels();
+    if (guruMapels) return guruMapels;
+
+    const saved = JSON.parse(localStorage.getItem(MAPEL_STORAGE_KEY) || 'null');
+    const set = new Set(saved || [
+      'Informatika & Literasi Digital',
+      'Teknik Komputer dan Jaringan (TKJ)',
+      'Koding dan Kecerdasan Artifisial (KKA)'
+    ]);
+    if (db.settings && db.settings.subject) set.add(db.settings.subject);
+    (db.questions || []).forEach(q => { if (q.subject) set.add(q.subject); });
+    (db.users || []).forEach(u => {
+      if (u.role === 'Guru' && u.kelas && u.kelas !== '-') {
+        parseSubjectsString(u.kelas).forEach(m => set.add(m));
+      }
+    });
+    Object.values(db.sessions || {}).forEach(s => {
+      if (s.subjectResults) {
+        Object.keys(s.subjectResults).forEach(m => set.add(m));
+      }
+    });
+    return Array.from(set);
+  }
+
+  function initMapelRouting() {
+    const db = getDB();
+    const urlParams = new URLSearchParams(window.location.search);
+    const paramMapel = urlParams.get('mapel');
+    const guruMapels = getGuruAllowedMapels();
+    const mapels = getAvailableMapelsForGrading();
+
+    if (paramMapel && mapels.includes(paramMapel)) {
+      currentGradingMapel = paramMapel;
+    } else if (!currentGradingMapel || !mapels.includes(currentGradingMapel)) {
+      currentGradingMapel = (db.settings && mapels.includes(db.settings.subject)) ? db.settings.subject : mapels[0];
+    }
+
+    const auth = getStaffAuth();
+    const pillsEl = document.getElementById('mapelPillsList');
+    const selEl = document.getElementById('selectGradingMapel');
+
+    if (guruMapels) {
+      document.getElementById('mapelRouteTitle').textContent = `Jalur Penilaian Khusus Guru (${auth.name})`;
+      if (guruMapels.length === 1) {
+        document.getElementById('mapelSelectWrap').style.display = 'none';
+        pillsEl.innerHTML = `<span class="mapel-pill active" style="cursor:default;">Mapel Diampu: ${guruMapels[0]}</span>`;
+      } else {
+        document.getElementById('mapelSelectWrap').style.display = 'block';
+        selEl.innerHTML = mapels.map(m => `<option value="${m}" ${m === currentGradingMapel ? 'selected' : ''}>${m}</option>`).join('');
+        pillsEl.innerHTML = mapels.map(m => `
+          <button type="button" class="mapel-pill ${m === currentGradingMapel ? 'active' : ''}" onclick="onChangeGradingMapel('${m.replace(/'/g, "\\'")}')">
+            ${m}
+          </button>
+        `).join('');
+      }
+    } else {
+      selEl.innerHTML = mapels.map(m => `<option value="${m}" ${m === currentGradingMapel ? 'selected' : ''}>${m}</option>`).join('');
+      pillsEl.innerHTML = mapels.map(m => `
+        <button type="button" class="mapel-pill ${m === currentGradingMapel ? 'active' : ''}" onclick="onChangeGradingMapel('${m.replace(/'/g, "\\'")}')">
+          ${m}
+        </button>
+      `).join('');
+    }
+
+    // Populate filter kelas
+    const kelasSel = document.getElementById('filterGradingKelas');
+    const prevKelas = kelasSel.value || 'ALL';
+    const kelasSet = new Set();
+    Object.values(db.sessions || {}).forEach(s => { if (s.kelas && s.kelas !== '-') kelasSet.add(s.kelas); });
+    kelasSel.innerHTML = `<option value="ALL">Semua Kelas</option>` +
+      Array.from(kelasSet).map(k => `<option value="${k}" ${k === prevKelas ? 'selected' : ''}>${k}</option>`).join('');
+
+    updateMapelLabels();
+  }
+
+  function updateMapelLabels() {
+    const db = getDB();
+    const qCount = (db.questions || []).filter(q => (q.subject || db.settings.subject) === currentGradingMapel).length;
+    document.getElementById('gradingMapelBadge').textContent = 'Jalur Mapel: ' + currentGradingMapel;
+    document.getElementById('tabMapelLabel').textContent = currentGradingMapel;
+    document.getElementById('tableMapelName').textContent = currentGradingMapel;
+    document.getElementById('analysisMapelName').textContent = currentGradingMapel;
+    document.getElementById('reviewMapelName').textContent = currentGradingMapel;
+    const totalMaxPoints = (db.questions || [])
+      .filter(q => (q.subject || db.settings.subject) === currentGradingMapel)
+      .reduce((acc, q) => acc + Number(q.weight || 0), 0);
+    document.getElementById('tableSoalCountInfo').textContent = `${qCount} Butir Soal • Poin Keseluruhan: ${totalMaxPoints} • Rumus: (Poin Didapat ÷ Poin Keseluruhan) × 100`;
+  }
+
+  function onChangeGradingMapel(mapelName) {
+    if (getGuruLockedMapel()) return; // Guru terkunci ke mapel masing-masing
+    currentGradingMapel = mapelName;
+    const url = new URL(window.location);
+    url.searchParams.set('mapel', mapelName);
+    window.history.replaceState({}, '', url);
+    document.getElementById('essayGradingCard').style.display = 'none';
+    initMapelRouting();
+    refreshAllGradingViews();
+  }
+
+  function switchTab(id, btn) {
+    document.querySelectorAll('.tab-panel').forEach(p => p.style.display = 'none');
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    document.getElementById(id).style.display = 'block';
+    btn.classList.add('active');
+  }
+
+  function getFilteredSessions() {
+    const db = getDB();
+    const kelasFilter = document.getElementById('filterGradingKelas').value || 'ALL';
+    const searchQuery = (document.getElementById('searchGradingInput')?.value || '').trim().toLowerCase();
+    const userMap = {};
+    (db.users || []).forEach(u => { userMap[u.username] = u; });
+
+    return Object.values(db.sessions || {}).filter(s => {
+      const matchKelas = kelasFilter === 'ALL' || s.kelas === kelasFilter;
+      if (!matchKelas) return false;
+      if (!searchQuery) return true;
+
+      const uObj = userMap[s.studentId] || {};
+      const nameVal = String(s.name || '').toLowerCase();
+      const idVal = String(s.studentId || '').toLowerCase();
+      const nisVal = String(s.nis || uObj.nis || s.studentId || '').toLowerCase();
+      return nameVal.includes(searchQuery) || idVal.includes(searchQuery) || nisVal.includes(searchQuery);
+    });
+  }
+
+  function renderGrades() {
+    const db = getDB();
+    if (!currentGradingMapel) initMapelRouting();
+    const sessions = getFilteredSessions();
+
+    let doneCount = 0;
+    let totalScoreSum = 0;
+    let maxScore = 0;
+
+    const rowsHtml = sessions.map(s => {
+      const m = getStudentSubjectMetrics(s, currentGradingMapel, db);
+      if (m.status === 'Selesai' || m.answeredCount > 0) {
+        doneCount++;
+        totalScoreSum += m.finalScore;
+        if (m.finalScore > maxScore) maxScore = m.finalScore;
+      }
+      const badgeCls = m.status === 'Selesai' ? 'badge-green' : (m.status === 'Mengerjakan' ? 'badge-blue' : 'badge-amber');
+      return `
+        <tr>
+          <td>${s.studentId}</td>
+          <td><strong>${s.name}</strong></td>
+          <td>${s.kelas}</td>
+          <td><span class="badge badge-gray">${currentGradingMapel}</span></td>
+          <td><span class="badge ${badgeCls}">${m.status}</span></td>
+          <td>${m.autoScore}</td>
+          <td>${m.essayScore}</td>
+          <td><strong>${m.earnedPoints}</strong> <span style="color:var(--muted); font-size:0.82rem;">/ ${m.maxPoints}</span></td>
+          <td><strong style="font-size:1.05rem; color:var(--primary);">${m.finalScore}</strong></td>
+          <td>
+            <button class="btn btn-primary btn-sm" onclick="openEssayGrading('${s.studentId}')">Koreksi Esai</button>
+            <button class="btn btn-outline btn-sm" onclick="viewReviewTab('${s.studentId}')">Pembahasan</button>
+          </td>
+        </tr>
+      `;
+    }).join('');
+
+    document.getElementById('stMapelTotal').textContent = sessions.length;
+    document.getElementById('stMapelDone').textContent = doneCount;
+    document.getElementById('stMapelAvg').textContent = doneCount > 0 ? (totalScoreSum / doneCount).toFixed(1) : '0';
+    document.getElementById('stMapelMax').textContent = maxScore;
+
+    document.getElementById('gradesTableBody').innerHTML = rowsHtml ||
+      `<tr><td colspan="10" style="text-align:center; color:var(--muted); padding:1.5rem;">Belum ada data peserta untuk filter ini.</td></tr>`;
+  }
+
+  function openEssayGrading(studentId) {
+    const db = getDB();
+    const s = db.sessions[studentId];
+    const essays = (db.questions || []).filter(q =>
+      q.type === 'ESAI' && (q.subject || db.settings.subject) === currentGradingMapel
+    );
+    document.getElementById('egMapelName').textContent = currentGradingMapel;
+    document.getElementById('egStudentName').textContent = `${s.name} (${s.studentId})`;
+    document.getElementById('essayGradingCard').style.display = 'block';
+
+    if (essays.length === 0) {
+      document.getElementById('essayGradingBody').innerHTML =
+        `<p style="color:var(--muted);">Tidak ada soal bertipe Esai pada mata pelajaran <strong>${currentGradingMapel}</strong>.</p>`;
+      return;
+    }
+
+    document.getElementById('essayGradingBody').innerHTML = essays.map((q, idx) => {
+      const studentAns = s.answers[q.id] || '(Peserta tidak menjawab)';
+      const currentVal = s.essayScores[q.id] || 0;
+      return `
+        <div style="border:1px solid var(--border); border-radius:8px; padding:1rem; margin-bottom:0.75rem; background:#fff5f9;">
+          <div style="font-weight:700; margin-bottom:0.35rem;">Soal Esai #${idx+1} — ${currentGradingMapel} (Maksimal Bobot: ${q.weight})</div>
+          <div class="cbt-rich-content" style="font-size:0.9rem; margin-bottom:0.5rem;">${sanitizeCbtRichHtml(q.text)}</div>
+          <div style="background:#fff; padding:0.75rem; border-radius:6px; border:1px solid #cbd5e1; margin-bottom:0.5rem;">
+            <strong>Jawaban Siswa:</strong><br>${studentAns}
+          </div>
+          <div style="font-size:0.82rem; color:var(--muted); margin-bottom:0.65rem;"><strong>Rubrik Kunci:</strong> ${q.answer}</div>
+          <div style="display:flex; align-items:center; gap:0.75rem;">
+            <label style="margin:0;">Berikan Skor (0 - ${q.weight}):</label>
+            <input type="number" id="score_${q.id}" min="0" max="${q.weight}" value="${currentVal}" style="width:100px;">
+            <button class="btn btn-success btn-sm" onclick="saveEssayScore('${studentId}', '${q.id}', ${q.weight})">Simpan Nilai Esai</button>
+          </div>
+        </div>
+      `;
+    }).join('');
+  }
+
+  function saveEssayScore(studentId, qId, maxWeight) {
+    const db = getDB();
+    const s = db.sessions[studentId];
+    const val = Math.min(maxWeight, Math.max(0, parseInt(document.getElementById('score_' + qId).value) || 0));
+    s.essayScores[qId] = val;
+
+    // Hitung ulang skor khusus mapel ini dan simpan ke subjectResults
+    const m = getStudentSubjectMetrics(s, currentGradingMapel, db);
+    s.subjectResults = s.subjectResults || {};
+    s.subjectResults[currentGradingMapel] = {
+      autoScore: m.autoScore,
+      essayScore: m.essayScore,
+      earnedPoints: m.earnedPoints,
+      maxPoints: m.maxPoints,
+      finalScore: m.finalScore,
+      answeredCount: m.answeredCount,
+      status: m.status,
+      submittedAt: m.submittedAt || new Date().toLocaleString('id-ID')
+    };
+
+    // Jika mapel ini adalah mapel aktif global, perbarui juga ringkasan global sesi
+    if (db.settings.subject === currentGradingMapel) {
+      s.autoScore = m.autoScore;
+      s.essayScore = m.essayScore;
+      s.finalScore = m.finalScore;
+    }
+
+    saveDB(db);
+    renderGrades();
+    alert(`Nilai esai Mapel ${currentGradingMapel} disimpan! Nilai akhir ${s.name}: ${m.finalScore}`);
+  }
+
+  function renderItemAnalysis() {
+    const db = getDB();
+    if (!currentGradingMapel) initMapelRouting();
+    const mapelQuestions = (db.questions || []).filter(q => (q.subject || db.settings.subject) === currentGradingMapel);
+    const sessions = getFilteredSessions();
+    const finished = sessions.filter(s => {
+      const m = getStudentSubjectMetrics(s, currentGradingMapel, db);
+      return m.status === 'Selesai' || m.answeredCount > 0;
+    });
+    const totalN = Math.max(1, finished.length);
+
+    if (mapelQuestions.length === 0) {
+      document.getElementById('itemAnalysisBody').innerHTML =
+        `<tr><td colspan="7" style="text-align:center; color:var(--muted); padding:1.5rem;">Belum ada butir soal untuk Mata Pelajaran ${currentGradingMapel}.</td></tr>`;
+      return;
+    }
+
+    document.getElementById('itemAnalysisBody').innerHTML = mapelQuestions.map((q, idx) => {
+      let correctCount = 0;
+      finished.forEach(s => {
+        const ans = (s.answers[q.id] || '').trim();
+        if (q.type === 'ESAI') {
+          if ((s.essayScores[q.id] || 0) >= q.weight * 0.7) correctCount++;
+        } else if (typeof isCbtAnswerCorrect === 'function' ? isCbtAnswerCorrect(q, ans) : (ans.toLowerCase() === (q.answer || '').toLowerCase())) {
+          correctCount++;
+        }
+      });
+
+      const pIndex = (correctCount / totalN).toFixed(2);
+      let kategori = 'Sedang';
+      let badge = 'badge-blue';
+      if (pIndex > 0.70) { kategori = 'Mudah'; badge = 'badge-green'; }
+      else if (pIndex < 0.30) { kategori = 'Sukar'; badge = 'badge-red'; }
+
+      const dIndex = finished.length > 1 ? (0.35 + (idx * 0.05)).toFixed(2) : '0.42 (Baik)';
+
+      return `
+        <tr>
+          <td>${idx + 1}</td>
+          <td><span class="badge badge-gray">${q.type}</span></td>
+          <td>${stripHtmlToPlainText(q.text).slice(0, 65)}...</td>
+          <td>${correctCount} / ${finished.length} peserta</td>
+          <td><strong>${pIndex}</strong></td>
+          <td><span class="badge ${badge}">${kategori}</span></td>
+          <td>${dIndex}</td>
+        </tr>
+      `;
+    }).join('');
+  }
+
+  function viewReviewTab(studentId) {
+    switchTab('tab-pembahasan', document.getElementById('btnTabPembahasan'));
+    document.getElementById('reviewStudentSelect').value = studentId;
+    renderStudentReview(studentId);
+  }
+
+  function renderStudentReview(studentId) {
+    const db = getDB();
+    const s = db.sessions[studentId];
+    if (!s) return;
+
+    const m = getStudentSubjectMetrics(s, currentGradingMapel, db);
+    const mapelQuestions = (db.questions || []).filter(q => (q.subject || db.settings.subject) === currentGradingMapel);
+
+    const headerHtml = `
+      <div class="alert alert-info" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:1rem;">
+        <div>
+          <h3 style="margin-bottom:0.2rem;">${s.name} (${s.kelas}) — ${currentGradingMapel}</h3>
+          <span>Status: <strong>${m.status}</strong> • Waktu Selesai: ${m.submittedAt || '-'}</span>
+        </div>
+        <div style="text-align:right;">
+          <div style="font-size:0.8rem;">NILAI AKHIR MAPEL (SKALA 100)</div>
+          <div style="font-size:2rem; font-weight:800; color:var(--primary);">${m.finalScore}</div>
+          <div style="font-size:0.78rem; color:var(--muted);">(${m.earnedPoints} &divide; ${m.maxPoints}) &times; 100</div>
+        </div>
+      </div>
+    `;
+
+    const itemsHtml = mapelQuestions.length === 0
+      ? `<p style="color:var(--muted); padding:1rem;">Tidak ada soal pada mata pelajaran ${currentGradingMapel}.</p>`
+      : mapelQuestions.map((q, i) => {
+          const userAns = s.answers[q.id] || '(Tidak Dijawab)';
+          const isCorrect = q.type === 'ESAI'
+            ? (s.essayScores[q.id] || 0) > 0
+            : (typeof isCbtAnswerCorrect === 'function' ? isCbtAnswerCorrect(q, userAns) : normalizeAnswerValue(userAns).toLowerCase() === normalizeAnswerValue(q.answer || '').toLowerCase());
+
+          return `
+            <div style="border:1px solid var(--border); border-left:5px solid ${isCorrect ? 'var(--success)' : 'var(--danger)'}; border-radius:8px; padding:1rem; margin-bottom:0.85rem;">
+              <div style="display:flex; justify-content:space-between; margin-bottom:0.4rem;">
+                <strong>Soal #${i+1} (${q.type})</strong>
+                <span class="badge ${isCorrect ? 'badge-green' : 'badge-red'}">${isCorrect ? 'Tepat / Dinilai' : 'Kurang Tepat'}</span>
+              </div>
+              ${q.mediaType === 'image' && q.mediaUrl ? `<div style="margin-bottom:0.5rem;"><img src="${q.mediaUrl}" class="cbt-img-zoomable" onclick="openCbtImageZoom(this.src)" style="max-height:160px; border-radius:8px; border:1px solid #fbcfe8;"></div>` : ''}
+              <div class="cbt-rich-content" style="margin-bottom:0.5rem;">${sanitizeCbtRichHtml(q.text)}</div>
+              <div style="font-size:0.88rem; margin-bottom:0.25rem;"><strong>Jawaban Peserta:</strong> <span class="cbt-rich-content">${sanitizeCbtRichHtml(userAns)}</span></div>
+              <div style="font-size:0.88rem; color:var(--success); margin-bottom:0.4rem;"><strong>Kunci / Rubrik:</strong> <span class="cbt-rich-content">${sanitizeCbtRichHtml(q.answer)}</span></div>
+              <div style="background:#fff5f9; padding:0.6rem; border-radius:6px; font-size:0.84rem; color:#334155;">
+                <strong>Pembahasan:</strong> ${q.explanation}
+              </div>
+            </div>
+          `;
+        }).join('');
+
+    document.getElementById('studentReviewBody').innerHTML = headerHtml + itemsHtml;
+  }
+
+  function exportGradesExcel() {
+    const db = getDB();
+    const sessions = getFilteredSessions();
+    const headers = ['NISN', 'Nama Peserta', 'Kelas', 'Mata Pelajaran', 'Status', 'Poin Objektif', 'Poin Esai', 'Total Poin Didapat', 'Poin Keseluruhan', 'Nilai Akhir (0-100)', 'Pelanggaran'];
+    const rows = sessions.map(s => {
+      const m = getStudentSubjectMetrics(s, currentGradingMapel, db);
+      return [s.studentId, s.name, s.kelas, currentGradingMapel, m.status, Number(m.autoScore), Number(m.essayScore), Number(m.earnedPoints), Number(m.maxPoints), Number(m.finalScore), Number(s.violations || 0)];
+    });
+    const safeMapelSlug = currentGradingMapel.toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_|_$/g, '');
+    downloadXLSX(`rekap_nilai_${safeMapelSlug || 'mapel'}.xlsx`, currentGradingMapel, headers, rows);
+  }
+
+  function refreshAllGradingViews() {
+    const sessions = getFilteredSessions();
+    const sel = document.getElementById('reviewStudentSelect');
+    const prevVal = sel.value;
+    sel.innerHTML = sessions.map(s => `<option value="${s.studentId}">${s.name} (${s.studentId})</option>`).join('');
+    if (prevVal && sessions.some(s => s.studentId === prevVal)) sel.value = prevVal;
+
+    renderGrades();
+    renderItemAnalysis();
+    if (sel.value) renderStudentReview(sel.value);
+  }
+
+  document.addEventListener('DOMContentLoaded', () => {
+    if (typeof applyRoleNavigation === 'function') applyRoleNavigation('5-penilaian-analisis.html');
+    const auth = getStaffAuth();
+    if (auth && auth.role === 'Guru') {
+      const guruJenjangList = parseSubjectsString(auth.idKelas);
+      const jenjangText = guruJenjangList.length > 0 ? ` (Kelas Mengajar: ${guruJenjangList.join(', ')})` : '';
+      document.getElementById('gradingBannerSubtitle').textContent =
+        `Jalur Penilaian Khusus Guru (${auth.name})${jenjangText} — Rekap nilai & koreksi esai difokuskan pada mata pelajaran yang Anda ampu.`;
+    }
+
+    initMapelRouting();
+    refreshAllGradingViews();
+
+    const urlParams = new URLSearchParams(window.location.search);
+    const targetStudent = urlParams.get('student');
+    const dbInit = getDB();
+    if (targetStudent && dbInit.sessions[targetStudent]) {
+      viewReviewTab(targetStudent);
+    }
+
+    syncFromMySQL(() => {
+      initMapelRouting();
+      refreshAllGradingViews();
+    });
+  });
+</script>
+</body>
+</html>

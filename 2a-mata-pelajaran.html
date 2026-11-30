@@ -1,0 +1,794 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>2A. Input & Pengelolaan Mata Pelajaran - CBT SRT 68 (SMP Kelas 8B)</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <link rel="stylesheet" href="shared-cbt.css">
+  <style>
+    .module-subnav {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 0.65rem 0.9rem;
+      margin-bottom: 1.25rem;
+      box-shadow: 0 1px 4px rgba(0,0,0,0.04);
+    }
+    .module-subnav-links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      align-items: center;
+    }
+    .module-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.55rem 1rem;
+      border-radius: 9px;
+      font-weight: 700;
+      font-size: 0.85rem;
+      text-decoration: none;
+      border: 1px solid #f9a8d4;
+      background: #fff5f9;
+      color: #831843;
+      transition: all 0.18s ease;
+    }
+    .module-pill:hover {
+      background: #fce7f3;
+      border-color: var(--primary);
+    }
+    .module-pill.active {
+      background: linear-gradient(135deg, #db2777 0%, #be185d 100%);
+      color: #ffffff;
+      border-color: var(--primary);
+      box-shadow: 0 3px 10px rgba(219, 39, 119, 0.25);
+    }
+    .pill-badge {
+      padding: 1px 8px;
+      border-radius: 999px;
+      font-size: 0.74rem;
+      font-weight: 800;
+      background: rgba(255,255,255,0.24);
+      color: inherit;
+    }
+    .module-pill:not(.active) .pill-badge {
+      background: #fce7f3;
+      color: #9d174d;
+    }
+  </style>
+</head>
+<body>
+
+<nav class="top-nav">
+  <a href="1-manajemen-data-pengguna.html" class="brand"><span><i class="fa-solid fa-desktop" style="margin-right:6px;color:#f472b6;"></i>CBT SRT 68 Luwu Utara</span> <span>SMP8B</span></a>
+  <div class="nav-links"></div>
+</nav>
+
+<div class="container">
+  <div class="header-banner">
+    <div>
+      <h1>Modul 2A: Input & Pengelolaan Mata Pelajaran (Mapel)</h1>
+      <p id="guruBannerSubtitle">Tambahkan mata pelajaran baru, tentukan mapel aktif ujian, dan hubungkan langsung ke pembuatan soal.</p>
+    </div>
+    <div style="display:flex; gap:0.5rem; align-items:center; flex-wrap:wrap;">
+      <span class="badge badge-blue" style="font-size:0.88rem; padding:0.5rem 0.9rem;" id="activeMapelBadge">Mapel Aktif: -</span>
+      <span class="badge badge-amber" style="font-size:0.88rem; padding:0.5rem 0.9rem;" id="totalMapelBadge">Total: 0 Mapel</span>
+      <a href="2-bank-soal.html" class="btn btn-success btn-sm" style="padding:0.5rem 0.95rem;">
+        <i class="fa-solid fa-file-circle-plus"></i> Menu Buat Soal &rarr;
+      </a>
+    </div>
+  </div>
+
+  <!-- SUB-MENU TERHUBUNG ANTARA INPUT MAPEL & BUAT SOAL -->
+  <div class="module-subnav">
+    <div class="module-subnav-links">
+      <a href="2a-mata-pelajaran.html" class="module-pill active">
+        <i class="fa-solid fa-book-bookmark"></i>
+        <span>1. Input & Kelola Mata Pelajaran</span>
+        <span class="pill-badge" id="navMapelCount">0</span>
+      </a>
+      <a href="2-bank-soal.html" class="module-pill">
+        <i class="fa-solid fa-file-circle-question"></i>
+        <span>2. Buat Soal & Bank Soal</span>
+        <span class="pill-badge" id="navSoalCount">0</span>
+      </a>
+    </div>
+    <div style="font-size:0.8rem; color:var(--muted);">
+      <i class="fa-solid fa-link" style="color:var(--primary); margin-right:4px;"></i>
+      Terhubung otomatis dengan <strong>Bank Soal</strong>, <strong>Akun Guru</strong> &amp; <strong>Ujian Peserta</strong>
+    </div>
+  </div>
+
+  <div class="grid-2" style="align-items:start;">
+    <!-- FORM INPUT MATA PELAJARAN TERSENDIRI -->
+    <div class="card">
+      <div class="card-title">
+        <span><i class="fa-solid fa-folder-plus" style="color:var(--primary); margin-right:6px;"></i>Input Mata Pelajaran Baru</span>
+        <span class="badge badge-blue">Form Input Mapel</span>
+      </div>
+      <form onsubmit="addMapel(event)">
+        <div class="form-group">
+          <label>Nama Mata Pelajaran <span style="color:var(--danger);">*</span></label>
+          <input type="text" id="newMapelName" required placeholder="Contoh: Administrasi Infrastruktur Jaringan">
+        </div>
+
+        <div class="grid-2">
+          <div class="form-group">
+            <label>Kode / Singkatan Mapel (Opsional)</label>
+            <input type="text" id="newMapelCode" placeholder="Contoh: AIJ / INF / KKA" style="text-transform:uppercase;">
+          </div>
+          <div class="form-group">
+            <label>Jenjang / Tingkat Sasaran</label>
+            <select id="newMapelLevel">
+              <option value="Semua Jenjang">Semua Jenjang</option>
+              <option value="SD (Semua Kelas 1-6)">SD (Semua Kelas 1-6)</option>
+              <option value="SD Rendah (Kelas 1-3)">SD Rendah (Kelas 1-3)</option>
+              <option value="SD Tinggi (Kelas 4-6)">SD Tinggi (Kelas 4-6)</option>
+              <option value="SMP (Semua Kelas 7-9)">SMP (Semua Kelas 7-9)</option>
+              <option value="SMP Kelas 7">SMP Kelas 7</option>
+              <option value="SMP Kelas 8">SMP Kelas 8</option>
+              <option value="SMP Kelas 9">SMP Kelas 9</option>
+              <option value="SMK / Kejuruan">SMK / Kejuruan</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-group" style="background:#fdf2f8; border:1px solid var(--border); padding:0.75rem; border-radius:8px;">
+          <label style="display:flex; align-items:center; gap:0.55rem; margin-bottom:0; cursor:pointer; font-weight:600; color:#831843;">
+            <input type="checkbox" id="newMapelSetActive" checked style="width:auto; accent-color:var(--primary);">
+            <span>Jadikan langsung sebagai <strong>Mata Pelajaran Aktif Ujian</strong></span>
+          </label>
+        </div>
+
+        <div style="display:flex; gap:0.6rem; flex-wrap:wrap; margin-top:1rem;">
+          <button type="submit" class="btn btn-primary" style="flex:1;">
+            <i class="fa-solid fa-floppy-disk"></i> Simpan Mata Pelajaran
+          </button>
+          <button type="button" class="btn btn-success" style="flex:1;" onclick="saveAndGoCreateSoal()">
+            <i class="fa-solid fa-arrow-right"></i> Simpan &amp; Buat Soal
+          </button>
+        </div>
+      </form>
+    </div>
+
+    <!-- PENGATURAN PAKET UJIAN & PENGACAKAN OTOMATIS -->
+    <div class="card">
+      <div class="card-title">
+        <span><i class="fa-solid fa-sliders" style="color:var(--primary); margin-right:6px;"></i>Pengaturan Paket Ujian &amp; Pengacakan</span>
+        <span class="badge badge-green">Sesi Ujian</span>
+      </div>
+      <div class="form-group">
+        <label>Mata Pelajaran Aktif Ujian (Bisa Pilih Lebih dari Satu Mapel)</label>
+        <div id="multiActiveMapelChecklist" style="display:grid; grid-template-columns:repeat(auto-fill, minmax(210px, 1fr)); gap:0.45rem; max-height:155px; overflow-y:auto; border:1px solid var(--border); background:#fff5f9; padding:0.65rem 0.8rem; border-radius:8px; margin-bottom:0.55rem;"></div>
+        <div style="display:flex; gap:0.5rem; flex-wrap:wrap; align-items:center; justify-content:space-between;">
+          <span style="font-size:0.75rem; color:var(--muted);">Semua mapel yang dicentang akan otomatis diujikan berurutan pada setiap sesi ujian.</span>
+          <button type="button" class="btn btn-primary btn-sm" onclick="activateSelectedMapels()"><i class="fa-solid fa-check-double"></i> Simpan Mapel Aktif (<span id="checkedMapelCount">0</span>)</button>
+        </div>
+      </div>
+      <div class="form-group">
+        <label>Judul Ujian</label>
+        <input type="text" id="cfgTitle">
+      </div>
+      <div class="grid-3">
+        <div class="form-group">
+          <label>Durasi (Menit)</label>
+          <input type="number" id="cfgDuration" min="5" max="240">
+        </div>
+        <div class="form-group">
+          <label>Acak Urutan Soal</label>
+          <select id="cfgShuffleQ">
+            <option value="true">Aktif (Acak)</option>
+            <option value="false">Tidak (Urut)</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Acak Pilihan PG</label>
+          <select id="cfgShuffleOpt">
+            <option value="true">Aktif (Acak)</option>
+            <option value="false">Tidak</option>
+          </select>
+        </div>
+      </div>
+      <button class="btn btn-outline" style="width:100%; border-color:var(--primary); color:var(--primary); font-weight:700;" onclick="saveExamConfig()">
+        <i class="fa-solid fa-check"></i> Simpan Konfigurasi Paket Ujian
+      </button>
+    </div>
+  </div>
+
+  <!-- DAFTAR MATA PELAJARAN TERDAFTAR & STATUS KETERHUBUNGAN SOAL -->
+  <div class="card">
+    <div class="card-title" style="flex-wrap:wrap;">
+      <span><i class="fa-solid fa-list-check" style="color:var(--primary); margin-right:6px;"></i>Daftar Mata Pelajaran Terdaftar (<span id="mapelTableCount">0</span>)</span>
+      <div style="display:flex; gap:0.5rem; align-items:center; flex-wrap:wrap;">
+        <div style="position:relative;">
+          <i class="fa-solid fa-magnifying-glass" style="position:absolute; left:10px; top:50%; transform:translateY(-50%); color:var(--muted); font-size:0.82rem;"></i>
+          <input type="text" id="searchMapelInput" placeholder="Cari mapel, jenjang/kode, atau guru pengampu..." oninput="renderMapelTable()" style="width:310px; padding:0.4rem 0.75rem 0.4rem 2rem; font-size:0.83rem;">
+        </div>
+      </div>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th style="width:48px;">No</th>
+            <th>Nama Mata Pelajaran</th>
+            <th>Jenjang / Kode</th>
+            <th>Bank Soal Terhubung</th>
+            <th>Guru Pengampu</th>
+            <th>Status Ujian</th>
+            <th style="min-width:305px;">Aksi Terhubung</th>
+          </tr>
+        </thead>
+        <tbody id="mapelTableBody"></tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL EDIT MATA PELAJARAN (NAMA / KODE / JENJANG) -->
+<div id="editMapelModal" style="display:none; position:fixed; inset:0; background:rgba(15,23,42,0.58); z-index:9999; align-items:center; justify-content:center; padding:1rem;">
+  <div class="card" style="width:100%; max-width:480px; margin:0; box-shadow:0 20px 40px rgba(0,0,0,0.25); border:1px solid #f9a8d4;">
+    <div class="card-title">
+      <span><i class="fa-solid fa-pen-to-square" style="color:var(--primary); margin-right:6px;"></i>Edit Mata Pelajaran</span>
+      <button type="button" class="btn btn-outline btn-sm" onclick="closeEditMapelModal()" title="Tutup">&times;</button>
+    </div>
+    <form onsubmit="saveEditedMapel(event)">
+      <input type="hidden" id="editMapelOriginalName">
+      <div class="form-group">
+        <label>Nama Mata Pelajaran <span style="color:var(--danger);">*</span></label>
+        <input type="text" id="editMapelName" required placeholder="Nama Mata Pelajaran">
+        <small style="color:var(--muted); font-size:0.75rem;">Jika nama diubah, soal dan data guru yang terhubung akan ikut diperbarui.</small>
+      </div>
+      <div class="grid-2">
+        <div class="form-group">
+          <label>Kode / Singkatan Mapel</label>
+          <input type="text" id="editMapelCode" placeholder="Contoh: AIJ / INF / KKA" style="text-transform:uppercase;">
+        </div>
+        <div class="form-group">
+          <label>Jenjang / Tingkat Sasaran</label>
+          <select id="editMapelLevel">
+            <option value="Semua Jenjang">Semua Jenjang</option>
+            <option value="SD (Semua Kelas 1-6)">SD (Semua Kelas 1-6)</option>
+            <option value="SD Rendah (Kelas 1-3)">SD Rendah (Kelas 1-3)</option>
+            <option value="SD Tinggi (Kelas 4-6)">SD Tinggi (Kelas 4-6)</option>
+            <option value="SMP (Semua Kelas 7-9)">SMP (Semua Kelas 7-9)</option>
+            <option value="SMP Kelas 7">SMP Kelas 7</option>
+            <option value="SMP Kelas 8">SMP Kelas 8</option>
+            <option value="SMP Kelas 9">SMP Kelas 9</option>
+            <option value="SMK / Kejuruan">SMK / Kejuruan</option>
+          </select>
+        </div>
+      </div>
+      <div style="display:flex; gap:0.5rem; justify-content:flex-end; margin-top:1rem;">
+        <button type="button" class="btn btn-outline" onclick="closeEditMapelModal()">Batal</button>
+        <button type="submit" class="btn btn-primary"><i class="fa-solid fa-floppy-disk"></i> Simpan Perubahan</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<script src="shared-cbt.js"></script>
+<script>
+  const MAPEL_STORAGE_KEY = 'CBT_MAPEL_LIST_V1_SMP8B';
+  const MAPEL_META_KEY = 'CBT_MAPEL_META_V1_SMP8B';
+  const ACTIVE_MAPELS_KEY = 'CBT_ACTIVE_MAPELS_V1_SMP8B';
+
+  function getMapelMeta() {
+    let localMeta = {};
+    try {
+      localMeta = JSON.parse(localStorage.getItem(MAPEL_META_KEY) || '{}') || {};
+    } catch (e) {
+      localMeta = {};
+    }
+    const db = getDB();
+    const dbMeta = (db.settings && typeof db.settings.subjectsMeta === 'object' && db.settings.subjectsMeta)
+      ? db.settings.subjectsMeta
+      : {};
+    return { ...localMeta, ...dbMeta };
+  }
+
+  function saveMapelMeta(meta) {
+    localStorage.setItem(MAPEL_META_KEY, JSON.stringify(meta));
+    const db = getDB();
+    db.settings.subjectsMeta = meta;
+    saveDB(db);
+  }
+
+  function getActiveMapelsList() {
+    const db = getDB();
+    const allList = getMapelList();
+    let active = [];
+    if (Array.isArray(db.settings?.activeSubjects) && db.settings.activeSubjects.length > 0) {
+      active = db.settings.activeSubjects.filter(m => allList.includes(m));
+    } else {
+      const saved = JSON.parse(localStorage.getItem(ACTIVE_MAPELS_KEY) || 'null');
+      if (Array.isArray(saved) && saved.length > 0) {
+        active = saved.filter(m => allList.includes(m));
+      }
+    }
+    if (active.length === 0) {
+      const fallback = (db.settings && allList.includes(db.settings.subject)) ? db.settings.subject : allList[0];
+      active = fallback ? [fallback] : [];
+    }
+    return active;
+  }
+
+  function setActiveMapelsList(activeArr) {
+    const allList = getMapelList();
+    const cleaned = Array.from(new Set(activeArr)).filter(m => allList.includes(m));
+    if (cleaned.length === 0) {
+      alert('Minimal harus ada 1 Mata Pelajaran yang diaktifkan untuk ujian!');
+      return false;
+    }
+    localStorage.setItem(ACTIVE_MAPELS_KEY, JSON.stringify(cleaned));
+    const db = getDB();
+    db.settings.activeSubjects = cleaned;
+    db.settings.subject = cleaned[0];
+    saveDB(db);
+    populateMapelDropdowns();
+    renderMapelTable();
+    return true;
+  }
+
+  function getMapelList() {
+    const db = getDB();
+    const saved = JSON.parse(localStorage.getItem(MAPEL_STORAGE_KEY) || 'null');
+    const set = new Set(saved || [
+      'Informatika & Literasi Digital',
+      'Teknik Komputer dan Jaringan (TKJ)',
+      'Koding dan Kecerdasan Artifisial (KKA)'
+    ]);
+    if (db.settings && db.settings.subject) set.add(db.settings.subject);
+    if (Array.isArray(db.settings?.activeSubjects)) {
+      db.settings.activeSubjects.forEach(m => { if (m) set.add(m); });
+    }
+    if (Array.isArray(db.settings?.subjectsList)) {
+      db.settings.subjectsList.forEach(m => { if (m) set.add(m); });
+    }
+    (db.questions || []).forEach(q => { if (q.subject) set.add(q.subject); });
+    (db.users || []).forEach(u => {
+      if (u.role === 'Guru' && u.kelas && u.kelas !== '-') {
+        parseSubjectsString(u.kelas).forEach(m => set.add(m));
+      }
+    });
+    const auth = getStaffAuth();
+    if (auth && auth.role === 'Guru' && auth.subject && auth.subject !== '-') {
+      parseSubjectsString(auth.subject).forEach(m => set.add(m));
+    }
+    const list = Array.from(set);
+    localStorage.setItem(MAPEL_STORAGE_KEY, JSON.stringify(list));
+    return list;
+  }
+
+  function populateMapelDropdowns() {
+    const db = getDB();
+    const list = getMapelList();
+    const activeList = getActiveMapelsList();
+
+    document.getElementById('activeMapelBadge').textContent =
+      activeList.length > 1
+        ? `Mapel Aktif (${activeList.length}): ${activeList.join(', ')}`
+        : `Mapel Aktif: ${activeList[0] || '-'}`;
+    document.getElementById('totalMapelBadge').textContent = 'Total: ' + list.length + ' Mapel';
+    document.getElementById('navMapelCount').textContent = list.length;
+    document.getElementById('navSoalCount').textContent = (db.questions || []).length;
+
+    const checklistEl = document.getElementById('multiActiveMapelChecklist');
+    if (checklistEl) {
+      const metaMap = getMapelMeta();
+      checklistEl.innerHTML = list.map(m => {
+        const checked = activeList.includes(m) ? 'checked' : '';
+        const lvl = metaMap[m]?.level || 'Semua Jenjang';
+        return `
+          <label style="display:flex; align-items:flex-start; gap:0.5rem; font-size:0.82rem; font-weight:600; cursor:pointer; margin:0; color:var(--text); background:#fff; padding:0.35rem 0.5rem; border-radius:6px; border:1px solid #fbcfe8;">
+            <input type="checkbox" name="chkGlobalActiveMapel" value="${m}" ${checked} onchange="updateCheckedMapelCounter()" style="width:16px; height:16px; margin-top:2px; accent-color:var(--primary);">
+            <span>
+              <div>${m}</div>
+              <small style="color:var(--primary); font-weight:700; font-size:0.71rem;">${lvl}</small>
+            </span>
+          </label>
+        `;
+      }).join('');
+      updateCheckedMapelCounter();
+    }
+  }
+
+  function updateCheckedMapelCounter() {
+    const cnt = document.querySelectorAll('input[name="chkGlobalActiveMapel"]:checked').length;
+    const el = document.getElementById('checkedMapelCount');
+    if (el) el.textContent = cnt;
+  }
+
+  function activateSelectedMapels() {
+    const chosen = Array.from(document.querySelectorAll('input[name="chkGlobalActiveMapel"]:checked')).map(el => el.value);
+    if (setActiveMapelsList(chosen)) {
+      if (typeof showCBTNotification === 'function') {
+        showCBTNotification('success', 'Mapel Aktif Diperbarui', `${chosen.length} Mata Pelajaran diaktifkan untuk ujian: ${chosen.join(', ')}.`);
+      } else {
+        alert(`${chosen.length} Mata Pelajaran diaktifkan untuk ujian!`);
+      }
+    }
+  }
+
+  function toggleMapelActiveStatus(mapelName) {
+    const current = getActiveMapelsList();
+    if (current.includes(mapelName)) {
+      if (current.length <= 1) {
+        return alert('Minimal harus ada 1 Mata Pelajaran yang aktif untuk ujian.');
+      }
+      const next = current.filter(m => m !== mapelName);
+      if (setActiveMapelsList(next) && typeof showCBTNotification === 'function') {
+        showCBTNotification('info', 'Mapel Dinonaktifkan', `"${mapelName}" dihapus dari daftar mapel aktif ujian.`);
+      }
+    } else {
+      const next = [...current, mapelName];
+      if (setActiveMapelsList(next) && typeof showCBTNotification === 'function') {
+        showCBTNotification('success', 'Mapel Diaktifkan', `"${mapelName}" ditambahkan ke daftar mapel aktif ujian (${next.length} mapel aktif).`);
+      }
+    }
+  }
+
+  function _processAddMapel(redirectToSoal = false) {
+    const nameEl = document.getElementById('newMapelName');
+    const codeEl = document.getElementById('newMapelCode');
+    const levelEl = document.getElementById('newMapelLevel');
+    const setActiveEl = document.getElementById('newMapelSetActive');
+
+    const val = nameEl.value.trim();
+    if (!val) {
+      nameEl.focus();
+      return alert('Silakan isi Nama Mata Pelajaran terlebih dahulu.');
+    }
+
+    const list = getMapelList();
+    const existing = list.find(m => m.toLowerCase() === val.toLowerCase());
+    if (existing) {
+      if (redirectToSoal) {
+        window.location.href = '2-bank-soal.html?mapel=' + encodeURIComponent(existing);
+        return;
+      }
+      return alert(`Mata pelajaran "${existing}" sudah terdaftar!`);
+    }
+
+    list.push(val);
+
+    const meta = getMapelMeta();
+    meta[val] = {
+      code: (codeEl.value || '').trim().toUpperCase(),
+      level: levelEl.value || 'Semua Jenjang'
+    };
+    saveMapelMeta(meta);
+
+    const db = getDB();
+    db.settings.subjectsList = list;
+    localStorage.setItem(MAPEL_STORAGE_KEY, JSON.stringify(list));
+
+    if (setActiveEl.checked) {
+      const curActive = getActiveMapelsList();
+      if (!curActive.includes(val)) curActive.push(val);
+      db.settings.activeSubjects = curActive;
+      db.settings.subject = curActive[0];
+      localStorage.setItem(ACTIVE_MAPELS_KEY, JSON.stringify(curActive));
+    }
+    saveDB(db);
+
+    nameEl.value = '';
+    codeEl.value = '';
+    populateMapelDropdowns();
+    renderMapelTable();
+
+    if (redirectToSoal) {
+      window.location.href = '2-bank-soal.html?mapel=' + encodeURIComponent(val);
+    } else if (typeof showCBTNotification === 'function') {
+      showCBTNotification('success', 'Mata Pelajaran Tersimpan', `Mapel "${val}" berhasil ditambahkan dan terhubung ke Bank Soal.`);
+    } else {
+      alert(`Mata Pelajaran "${val}" berhasil ditambahkan!`);
+    }
+  }
+
+  function addMapel(e) {
+    e.preventDefault();
+    _processAddMapel(false);
+  }
+
+  function saveAndGoCreateSoal() {
+    _processAddMapel(true);
+  }
+
+  function openEditMapelModal(mapelName) {
+    const meta = getMapelMeta();
+    const info = meta[mapelName] || {};
+    document.getElementById('editMapelOriginalName').value = mapelName;
+    document.getElementById('editMapelName').value = mapelName;
+    document.getElementById('editMapelCode').value = info.code || '';
+
+    const levelSel = document.getElementById('editMapelLevel');
+    const targetLevel = info.level || 'Semua Jenjang';
+    if (!Array.from(levelSel.options).some(opt => opt.value === targetLevel)) {
+      const opt = document.createElement('option');
+      opt.value = targetLevel;
+      opt.textContent = targetLevel;
+      levelSel.appendChild(opt);
+    }
+    levelSel.value = targetLevel;
+
+    const modal = document.getElementById('editMapelModal');
+    modal.style.display = 'flex';
+  }
+
+  function closeEditMapelModal() {
+    document.getElementById('editMapelModal').style.display = 'none';
+  }
+
+  function saveEditedMapel(e) {
+    e.preventDefault();
+    const oldName = document.getElementById('editMapelOriginalName').value;
+    const newName = document.getElementById('editMapelName').value.trim();
+    const newCode = (document.getElementById('editMapelCode').value || '').trim().toUpperCase();
+    const newLevel = document.getElementById('editMapelLevel').value || 'Semua Jenjang';
+
+    if (!newName) {
+      document.getElementById('editMapelName').focus();
+      return alert('Nama Mata Pelajaran tidak boleh kosong!');
+    }
+
+    const list = getMapelList();
+    if (newName.toLowerCase() !== oldName.toLowerCase()) {
+      const dup = list.find(m => m.toLowerCase() === newName.toLowerCase());
+      if (dup) {
+        return alert(`Mata pelajaran "${dup}" sudah terdaftar!`);
+      }
+    }
+
+    // Update list
+    const updatedList = list.map(m => (m === oldName ? newName : m));
+    localStorage.setItem(MAPEL_STORAGE_KEY, JSON.stringify(updatedList));
+
+    // Update meta (jenjang & kode)
+    const meta = getMapelMeta();
+    if (oldName !== newName) {
+      delete meta[oldName];
+    }
+    meta[newName] = {
+      code: newCode,
+      level: newLevel
+    };
+    saveMapelMeta(meta);
+
+    // Update DB references if name changed or sync subjectsList
+    const db = getDB();
+    db.settings.subjectsList = updatedList;
+    const activeList = getActiveMapelsList().map(m => (m === oldName ? newName : m));
+    db.settings.activeSubjects = activeList;
+    if (db.settings.subject === oldName) {
+      db.settings.subject = newName;
+    }
+    localStorage.setItem(ACTIVE_MAPELS_KEY, JSON.stringify(activeList));
+
+    if (oldName !== newName) {
+      (db.questions || []).forEach(q => {
+        if (q.subject === oldName) q.subject = newName;
+      });
+      (db.users || []).forEach(u => {
+        if (u.role === 'Guru' && u.kelas && u.kelas !== '-') {
+          const guruSubjs = parseSubjectsString(u.kelas).map(s => (s === oldName ? newName : s));
+          u.kelas = guruSubjs.join(', ');
+        }
+      });
+      (db.sessionsList || []).forEach(s => {
+        if (Array.isArray(s.activeSubjects)) {
+          s.activeSubjects = s.activeSubjects.map(m => (m === oldName ? newName : m));
+        }
+      });
+    }
+
+    saveDB(db);
+    closeEditMapelModal();
+    populateMapelDropdowns();
+    renderMapelTable();
+
+    if (typeof showCBTNotification === 'function') {
+      showCBTNotification('success', 'Mapel Diperbarui', `Mata Pelajaran "${newName}" (${newLevel}${newCode ? ' • ' + newCode : ''}) berhasil disimpan.`);
+    } else {
+      alert(`Perubahan pada Mata Pelajaran "${newName}" berhasil disimpan!`);
+    }
+  }
+
+  async function deleteMapelByName(target) {
+    const list = getMapelList();
+    if (list.length <= 1) return alert('Minimal harus tersedia 1 Mata Pelajaran.');
+    const db = getDB();
+    const relatedQ = (db.questions || []).filter(q => (q.subject || db.settings.subject) === target).length;
+    const warnExtra = relatedQ > 0
+      ? `<br><span style="color:#d97706; font-weight:600;">Catatan: Terdapat ${relatedQ} butir soal pada mapel ini (soal tetap tersimpan di database).</span>`
+      : '';
+
+    const ok = await showCBTConfirm({
+      type: 'danger',
+      title: 'Hapus Mata Pelajaran?',
+      message: `Mata Pelajaran <strong>"${target}"</strong> akan dihapus dari daftar pilihan.${warnExtra}`,
+      confirmText: 'Ya, Hapus Mapel',
+      cancelText: 'Batal'
+    });
+    if (!ok) return;
+
+    const updated = list.filter(m => m !== target);
+    const updatedActive = getActiveMapelsList().filter(m => m !== target);
+    if (updatedActive.length === 0) updatedActive.push(updated[0]);
+
+    db.settings.activeSubjects = updatedActive;
+    db.settings.subject = updatedActive[0];
+    db.settings.subjectsList = updated;
+    localStorage.setItem(MAPEL_STORAGE_KEY, JSON.stringify(updated));
+    localStorage.setItem(ACTIVE_MAPELS_KEY, JSON.stringify(updatedActive));
+    saveDB(db);
+
+    const meta = getMapelMeta();
+    delete meta[target];
+    saveMapelMeta(meta);
+
+    populateMapelDropdowns();
+    renderMapelTable();
+    showCBTNotification('success', 'Mapel Dihapus', `Mata Pelajaran "${target}" berhasil dihapus.`);
+  }
+
+  function renderMapelTable() {
+    const db = getDB();
+    const list = getMapelList();
+    const meta = getMapelMeta();
+    const activeList = getActiveMapelsList();
+    const query = (document.getElementById('searchMapelInput')?.value || '').trim().toLowerCase();
+
+    const filtered = list.filter(m => {
+      if (!query) return true;
+      const info = meta[m] || {};
+      const codeStr = String(info.code || '').toLowerCase();
+      const levelStr = String(info.level || 'Semua Jenjang').toLowerCase();
+      const gurusList = (db.users || [])
+        .filter(u => u.role === 'Guru' && (
+          parseSubjectsString(u.kelas).some(s => s.toLowerCase() === m.toLowerCase()) ||
+          parseSubjectsString(u.subject).some(s => s.toLowerCase() === m.toLowerCase())
+        ))
+        .map(u => u.name.toLowerCase());
+      const guruStr = gurusList.join(' ');
+      return (
+        m.toLowerCase().includes(query) ||
+        codeStr.includes(query) ||
+        levelStr.includes(query) ||
+        guruStr.includes(query)
+      );
+    });
+    document.getElementById('mapelTableCount').textContent = filtered.length;
+    document.getElementById('navMapelCount').textContent = list.length;
+    document.getElementById('navSoalCount').textContent = (db.questions || []).length;
+
+    const tbody = document.getElementById('mapelTableBody');
+    if (filtered.length === 0) {
+      tbody.innerHTML = `<tr><td colspan="7" style="text-align:center; color:var(--muted); padding:1.25rem;">Tidak ada mata pelajaran yang cocok dengan pencarian.</td></tr>`;
+      return;
+    }
+
+    tbody.innerHTML = filtered.map((m, idx) => {
+      const info = meta[m] || {};
+      const isActive = activeList.includes(m);
+      const activeOrder = activeList.indexOf(m) + 1;
+      const qs = (db.questions || []).filter(q => (q.subject || activeList[0]) === m);
+      const totalBobot = qs.reduce((acc, q) => acc + (q.weight || 0), 0);
+
+      const gurus = (db.users || [])
+        .filter(u => (u.role === 'Guru' || u.role === 'Wali Kelas') && (
+          parseSubjectsString(u.kelas).some(s => s.toLowerCase() === m.toLowerCase()) ||
+          parseSubjectsString(u.subject).some(s => s.toLowerCase() === m.toLowerCase())
+        ))
+        .map(u => u.role === 'Wali Kelas' ? `${u.name} (Wali ${u.kelas || ''})` : u.name);
+
+      const escapeJs = m.replace(/'/g, "\'");
+      const encodedUrl = encodeURIComponent(m);
+
+      return `
+        <tr style="${isActive ? 'background:#fdf2f8;' : ''}">
+          <td><strong>${idx + 1}</strong></td>
+          <td>
+            <div style="font-weight:700; color:var(--secondary);">${m}</div>
+          </td>
+          <td>
+            ${info.code ? `<span class="badge badge-blue" style="margin-right:4px;">${info.code}</span>` : ''}
+            <span class="badge badge-gray">${info.level || 'Semua Jenjang'}</span>
+          </td>
+          <td>
+            <a href="2-bank-soal.html?mapel=${encodedUrl}" style="text-decoration:none;">
+              <span class="badge ${qs.length > 0 ? 'badge-green' : 'badge-amber'}">
+                <i class="fa-solid fa-file-lines"></i> ${qs.length} Soal (${totalBobot} Poin)
+              </span>
+            </a>
+          </td>
+          <td style="font-size:0.82rem; color:#334155;">
+            ${gurus.length > 0 ? gurus.join(', ') : '<span style="color:var(--muted);">-</span>'}
+          </td>
+          <td>
+            ${isActive
+              ? `<span class="badge badge-green"><i class="fa-solid fa-circle-check"></i> Aktif Ujian (#${activeOrder})</span>`
+              : '<span class="badge badge-gray">Tidak Aktif</span>'}
+          </td>
+          <td>
+            <div style="display:flex; gap:0.35rem; flex-wrap:wrap;">
+              <button type="button" class="btn ${isActive ? 'btn-warning' : 'btn-outline'} btn-sm" onclick="toggleMapelActiveStatus('${escapeJs}')" title="${isActive ? 'Nonaktifkan dari daftar ujian' : 'Aktifkan untuk ujian'}">
+                ${isActive ? '<i class="fa-solid fa-toggle-on"></i> Nonaktifkan' : '<i class="fa-solid fa-toggle-off"></i> Aktifkan'}
+              </button>
+              <button type="button" class="btn btn-outline btn-sm" style="border-color:#0284c7; color:#0284c7;" onclick="openEditMapelModal('${escapeJs}')" title="Edit Nama, Jenjang, atau Kode Mapel">
+                <i class="fa-solid fa-pen-to-square"></i> Edit
+              </button>
+              <a href="2-bank-soal.html?mapel=${encodedUrl}" class="btn btn-primary btn-sm">
+                <i class="fa-solid fa-plus"></i> Buat Soal
+              </a>
+              <button type="button" class="btn btn-danger btn-sm" onclick="deleteMapelByName('${escapeJs}')" title="Hapus Mapel">
+                <i class="fa-solid fa-trash"></i>
+              </button>
+            </div>
+          </td>
+        </tr>
+      `;
+    }).join('');
+  }
+
+  function loadConfig() {
+    const db = getDB();
+    document.getElementById('cfgTitle').value = db.settings.examTitle;
+    document.getElementById('cfgDuration').value = db.settings.durationMinutes;
+    document.getElementById('cfgShuffleQ').value = String(db.settings.shuffleQuestions);
+    document.getElementById('cfgShuffleOpt').value = String(db.settings.shuffleOptions);
+  }
+
+  function saveExamConfig() {
+    const db = getDB();
+    const chosen = Array.from(document.querySelectorAll('input[name="chkGlobalActiveMapel"]:checked')).map(el => el.value);
+    if (chosen.length > 0) {
+      db.settings.activeSubjects = chosen;
+      db.settings.subject = chosen[0];
+      localStorage.setItem(ACTIVE_MAPELS_KEY, JSON.stringify(chosen));
+    }
+    db.settings.examTitle = document.getElementById('cfgTitle').value;
+    db.settings.durationMinutes = parseInt(document.getElementById('cfgDuration').value) || 45;
+    db.settings.shuffleQuestions = document.getElementById('cfgShuffleQ').value === 'true';
+    db.settings.shuffleOptions = document.getElementById('cfgShuffleOpt').value === 'true';
+    saveDB(db);
+    populateMapelDropdowns();
+    renderMapelTable();
+    if (typeof showCBTNotification === 'function') {
+      showCBTNotification('success', 'Konfigurasi Disimpan', 'Pengaturan mata pelajaran aktif, durasi, dan pengacakan ujian berhasil diperbarui.');
+    } else {
+      alert('Pengaturan pengacakan dan durasi ujian diperbarui!');
+    }
+  }
+
+  document.addEventListener('DOMContentLoaded', () => {
+    applyRoleNavigation('2a-mata-pelajaran.html');
+    const auth = getStaffAuth();
+    loadConfig();
+    populateMapelDropdowns();
+    renderMapelTable();
+
+    const guruSubjects = (auth && auth.role === 'Guru') ? parseSubjectsString(auth.subject) : [];
+    if (guruSubjects.length > 0) {
+      const guruJenjangList = parseSubjectsString(auth.idKelas);
+      const jenjangText = guruJenjangList.length > 0 ? ` | Kelas Mengajar: ${guruJenjangList.join(', ')}` : '';
+      document.getElementById('guruBannerSubtitle').textContent =
+        `Panel Guru (${auth.name}) — Mata Pelajaran Diampu: ${guruSubjects.join(', ')}${jenjangText}.`;
+    }
+
+    syncFromMySQL(() => {
+      loadConfig();
+      populateMapelDropdowns();
+      renderMapelTable();
+    });
+  });
+</script>
+</body>
+</html>

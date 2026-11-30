@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>4. Proctoring & Kontrol Pengawas - CBT SRT 68 (SMP Kelas 8B)</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <link rel="stylesheet" href="shared-cbt.css">
+</head>
+<body>
+
+<nav class="top-nav">
+  <a href="1-manajemen-data-pengguna.html" class="brand"><span><i class="fa-solid fa-desktop" style="margin-right:6px;color:#f472b6;"></i>CBT SRT 68 Luwu Utara</span> <span>SMP8B</span></a>
+  <div class="nav-links">
+    <a href="1-manajemen-data-pengguna.html"><i class="fa-solid fa-users-gear"></i><span>Data & Pengguna</span></a>
+    <a href="2-bank-soal.html"><i class="fa-solid fa-book-open"></i><span>Bank Soal & Mapel</span></a>
+    <a href="3-ujian-peserta.html"><i class="fa-solid fa-laptop-file"></i><span>Ujian Peserta</span></a>
+    <a href="4-proctoring-pengawas.html" class="active"><i class="fa-solid fa-shield-halved"></i><span>Proctoring</span></a>
+    <a href="5-penilaian-analisis.html"><i class="fa-solid fa-chart-column"></i><span>Penilaian & Analisis</span></a>
+  </div>
+</nav>
+
+<div class="container">
+  <div class="header-banner">
+    <div>
+      <h1>Modul 4: Proctoring Real-Time & Kontrol Pengawas</h1>
+      <p>Pantau aktivitas pindah tab, rilis token sesi, blokir/buka blokir peserta, tambah waktu, dan pesan siaran.</p>
+    </div>
+    <div style="background:rgba(255,255,255,0.15); padding:0.75rem 1.25rem; border-radius:10px; text-align:right;">
+      <div style="font-size:0.75rem; opacity:0.9;">TOKEN UJIAN AKTIF</div>
+      <div style="font-size:1.5rem; font-weight:800; letter-spacing:2px;" id="proctorToken">CBT2026</div>
+      <button class="btn btn-sm btn-warning" style="margin-top:0.35rem;" onclick="generateNewToken()">Rilis Token Baru</button>
+    </div>
+  </div>
+
+  <!-- STATISTIK REAL-TIME -->
+  <div class="grid-4" style="margin-bottom:1.25rem;">
+    <div class="stat-box"><div class="stat-label">Total Peserta</div><div class="stat-val" id="stTotal">0</div></div>
+    <div class="stat-box"><div class="stat-label">Sedang Mengerjakan</div><div class="stat-val" style="color:var(--primary);" id="stActive">0</div></div>
+    <div class="stat-box"><div class="stat-label">Diblokir / Pelanggaran</div><div class="stat-val" style="color:var(--danger);" id="stBlocked">0</div></div>
+    <div class="stat-box"><div class="stat-label">Selesai Ujian</div><div class="stat-val" style="color:var(--success);" id="stDone">0</div></div>
+  </div>
+
+  <!-- PESAN SIARAN MASSAL -->
+  <div class="card">
+    <div class="card-title">Kirim Pesan Siaran (Broadcast) ke Layar Peserta</div>
+    <div style="display:flex; gap:0.65rem; flex-wrap:wrap;">
+      <select id="broadcastTarget" style="width:220px;">
+        <option value="ALL">Semua Peserta Aktif</option>
+      </select>
+      <input type="text" id="broadcastInput" placeholder="Contoh: Waktu ujian tersisa 10 menit lagi, harap periksa kembali jawaban Anda..." style="flex:1;">
+      <button class="btn btn-primary" onclick="sendBroadcast()">Kirim Pesan Sekarang</button>
+    </div>
+  </div>
+
+  <!-- TABEL MONITORING PESERTA -->
+  <div class="card">
+    <div class="card-title" style="flex-wrap:wrap; gap:0.65rem;">
+      <span>Monitoring Aktivitas Peserta (Auto-Refresh 6 Detik)</span>
+      <div style="display:flex; gap:0.5rem; flex-wrap:wrap; align-items:center;">
+        <div style="position:relative;">
+          <i class="fa-solid fa-magnifying-glass" style="position:absolute; left:10px; top:50%; transform:translateY(-50%); color:var(--muted); font-size:0.82rem;"></i>
+          <input type="text" id="searchProctorInput" placeholder="Cari nama, nomor peserta, atau NIS..." oninput="renderProctoring()" style="width:265px; padding:0.42rem 0.75rem 0.42rem 2rem; font-size:0.83rem;">
+        </div>
+        <select id="filterProctorStatus" onchange="renderProctoring()" style="width:auto; padding:0.42rem 0.7rem; font-size:0.83rem;">
+          <option value="ALL">Semua Status</option>
+          <option value="Mengerjakan">Sedang Mengerjakan</option>
+          <option value="Diblokir">Diblokir / Pelanggaran</option>
+          <option value="Selesai">Selesai Ujian</option>
+          <option value="Siap Ujian">Siap Ujian</option>
+        </select>
+        <button class="btn btn-outline btn-sm" onclick="renderProctoring()"><i class="fa-solid fa-rotate"></i> Refresh</button>
+      </div>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Peserta</th>
+            <th>Kelas / Ruang</th>
+            <th>Status</th>
+            <th>Progres</th>
+            <th>Pelanggaran Keamanan</th>
+            <th>Kontrol Pengawas</th>
+          </tr>
+        </thead>
+        <tbody id="proctorTableBody"></tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<script src="shared-cbt.js"></script>
+<script>
+  function generateNewToken() {
+    const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+    let token = '';
+    for (let i = 0; i < 6; i++) token += chars[Math.floor(Math.random() * chars.length)];
+    const db = getDB();
+    db.settings.activeToken = token;
+    saveDB(db);
+    renderProctoring();
+    alert('Token sesi baru dirilis: ' + token);
+  }
+
+  function sendBroadcast() {
+    const target = document.getElementById('broadcastTarget').value;
+    const msg = document.getElementById('broadcastInput').value.trim();
+    if (!msg) return alert('Tuliskan isi pesan siaran!');
+    const db = getDB();
+    Object.values(db.sessions).forEach(s => {
+      if (target === 'ALL' || s.studentId === target) {
+        s.broadcastMsg = msg;
+      }
+    });
+    saveDB(db);
+    document.getElementById('broadcastInput').value = '';
+    alert('Pesan siaran terkirim ke layar ujian peserta!');
+  }
+
+  function issueNewUnblockToken(studentId) {
+    const db = getDB();
+    const s = db.sessions[studentId];
+    if (!s) return;
+    const newTok = generateCbtToken(6);
+    s.unblockToken = newTok;
+    saveDB(db);
+    renderProctoring();
+    showCBTNotification('info', 'Token Buka Blokir Dirilis', `Berikan Token Baru "${newTok}" kepada peserta ${s.name} (${s.studentId}) untuk membuka blokir.`, 6000);
+  }
+
+  function toggleBlockStudent(studentId) {
+    const db = getDB();
+    const s = db.sessions[studentId];
+    if (!s) return;
+    if (s.status === 'Diblokir') {
+      if (!s.unblockToken) {
+        s.unblockToken = generateCbtToken(6);
+      }
+      saveDB(db);
+      renderProctoring();
+      alert(`Status peserta ${s.name} sedang DIBLOKIR.\n\nToken Buka Blokir Baru: ${s.unblockToken}\n\nBerikan token 6 digit tersebut kepada peserta untuk diinput di layar ujiannya agar blokir terbuka.`);
+    } else {
+      s.status = 'Diblokir';
+      s.unblockToken = generateCbtToken(6);
+      saveDB(db);
+      renderProctoring();
+      alert(`Peserta ${s.name} berhasil DIBLOKIR sementara!\nToken Buka Blokir Baru: ${s.unblockToken}`);
+    }
+  }
+
+  function addExtraTime(studentId) {
+    const mins = parseInt(prompt('Tambah berapa menit waktu ujian untuk peserta ini?', '10'));
+    if (!mins || mins <= 0) return;
+    const db = getDB();
+    if (db.sessions[studentId]) {
+      db.sessions[studentId].extraMinutes = (db.sessions[studentId].extraMinutes || 0) + mins;
+      saveDB(db);
+      alert(`Berhasil menambahkan ${mins} menit!`);
+    }
+  }
+
+  async function resetStudentSession(studentId) {
+    const db = getDB();
+    const s = db.sessions[studentId];
+    const ok = await showCBTConfirm({
+      type: 'danger',
+      title: 'Reset Sesi Ujian Peserta?',
+      message: `Seluruh jawaban dan progres milik <strong>${s ? s.name : studentId}</strong> akan dihapus agar dapat mengulang ujian dari awal.`,
+      confirmText: 'Ya, Reset Sesi',
+      cancelText: 'Batal'
+    });
+    if (!ok) return;
+    if (s) {
+      s.status = 'Siap Ujian';
+      s.progress = 0;
+      s.violations = 0;
+      s.violationLogs = [];
+      s.answers = {};
+      s.autoScore = 0;
+      s.essayScore = 0;
+      s.finalScore = 0;
+      s.submittedAt = null;
+      saveDB(db);
+      renderProctoring();
+      showCBTNotification('success', 'Sesi Direset', `Sesi ujian ${s.name} berhasil direset ke awal.`);
+    }
+  }
+
+  function renderProctoring() {
+    const db = getDB();
+    document.getElementById('proctorToken').textContent = db.settings.activeToken;
+
+    const list = Object.values(db.sessions);
+    document.getElementById('stTotal').textContent = list.length;
+    document.getElementById('stActive').textContent = list.filter(s => s.status === 'Mengerjakan').length;
+    document.getElementById('stBlocked').textContent = list.filter(s => s.status === 'Diblokir' || s.violations > 0).length;
+    document.getElementById('stDone').textContent = list.filter(s => s.status === 'Selesai').length;
+
+    const sel = document.getElementById('broadcastTarget');
+    const curVal = sel.value;
+    sel.innerHTML = '<option value="ALL">Semua Peserta Aktif</option>' +
+      list.map(s => `<option value="${s.studentId}">${s.name} (${s.studentId})</option>`).join('');
+    sel.value = curVal || 'ALL';
+
+    const qSearch = (document.getElementById('searchProctorInput')?.value || '').trim().toLowerCase();
+    const statusFilter = document.getElementById('filterProctorStatus')?.value || 'ALL';
+    const userMap = {};
+    (db.users || []).forEach(u => { userMap[u.username] = u; });
+
+    const filteredList = list.filter(s => {
+      const uObj = userMap[s.studentId] || {};
+      const nisVal = String(s.nis || uObj.nis || s.studentId || '').toLowerCase();
+      const idVal = String(s.studentId || '').toLowerCase();
+      const nameVal = String(s.name || '').toLowerCase();
+      const kelasVal = String(s.kelas || '').toLowerCase();
+
+      const matchSearch = !qSearch || nameVal.includes(qSearch) || idVal.includes(qSearch) || nisVal.includes(qSearch) || kelasVal.includes(qSearch);
+      const matchStatus = statusFilter === 'ALL'
+        || (statusFilter === 'Diblokir' ? (s.status === 'Diblokir' || (s.violations || 0) > 0) : s.status === statusFilter);
+      return matchSearch && matchStatus;
+    });
+
+    if (filteredList.length === 0) {
+      document.getElementById('proctorTableBody').innerHTML = `<tr><td colspan="6" style="text-align:center; color:var(--muted); padding:1.5rem;">Tidak ada peserta yang sesuai dengan pencarian "${qSearch || statusFilter}".</td></tr>`;
+      return;
+    }
+
+    document.getElementById('proctorTableBody').innerHTML = filteredList.map(s => {
+      const badgeCls = s.status === 'Mengerjakan' ? 'badge-blue' : s.status === 'Diblokir' ? 'badge-red' : s.status === 'Selesai' ? 'badge-green' : 'badge-gray';
+      const logsHtml = (s.violationLogs || []).slice(-2).map(l => `<div style="font-size:0.75rem; color:var(--danger);">${l}</div>`).join('');
+      return `
+        <tr>
+          <td><strong>${s.name}</strong><br><small style="color:var(--muted);">${s.studentId}</small></td>
+          <td>${s.kelas}<br><small>${s.ruang}</small></td>
+          <td><span class="badge ${badgeCls}">${s.status}</span></td>
+          <td>
+            <div style="font-weight:700; font-size:0.82rem;">${s.progress}%</div>
+            <div style="width:90px; height:6px; background:#e2e8f0; border-radius:4px; overflow:hidden;">
+              <div style="width:${s.progress}%; height:100%; background:var(--primary);"></div>
+            </div>
+          </td>
+          <td>
+            <span class="badge ${s.violations > 0 ? 'badge-red' : 'badge-green'}">${s.violations}/3 Pelanggaran</span>
+            ${s.status === 'Diblokir' ? `<div style="margin-top:4px;"><span class="badge badge-amber" style="font-family:monospace; font-size:0.82rem;"><i class="fa-solid fa-key"></i> Token Buka Blokir: <strong>${s.unblockToken || '-'}</strong></span></div>` : ''}
+            ${logsHtml}
+          </td>
+          <td>
+            <div style="display:flex; gap:0.35rem; flex-wrap:wrap;">
+              ${s.status === 'Diblokir'
+                ? `<button class="btn btn-sm btn-success" onclick="issueNewUnblockToken('${s.studentId}')" title="Buat ulang token buka blokir baru"><i class="fa-solid fa-key"></i> Rilis Token Baru</button>`
+                : `<button class="btn btn-sm btn-danger" onclick="toggleBlockStudent('${s.studentId}')">Blokir</button>`
+              }
+              <button class="btn btn-sm btn-warning" onclick="addExtraTime('${s.studentId}')">+Waktu</button>
+              <button class="btn btn-sm btn-outline" onclick="resetStudentSession('${s.studentId}')">Reset</button>
+            </div>
+          </td>
+        </tr>
+      `;
+    }).join('');
+  }
+
+  renderProctoring();
+  syncFromMySQL(() => renderProctoring());
+  setInterval(() => {
+    syncSessionsForProctor(() => renderProctoring());
+  }, 6000);
+</script>
+<script>
+  document.addEventListener('DOMContentLoaded', () => {
+    if (typeof applyRoleNavigation === 'function') applyRoleNavigation('4-proctoring-pengawas.html');
+  });
+</script>
+</body>
+</html>
