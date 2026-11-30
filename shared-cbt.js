@@ -1226,8 +1226,25 @@ document.addEventListener('DOMContentLoaded', () => {
     if (typeof renderItemAnalysis === 'function') renderItemAnalysis();
     if (typeof renderWaliKelasRekap === 'function') renderWaliKelasRekap();
   };
+
+  const currentPage = (window.location.pathname.split('/').pop() || 'index.html').toLowerCase();
+
+  // Halaman ujian peserta & proctoring sudah memiliki mekanisme polling ringan tersendiri
+  if (currentPage === '3-ujian-peserta.html' || currentPage === '4-proctoring-pengawas.html') {
+    return;
+  }
+
+  // Muat data penuh 1x di awal, lalu polling ringan (hanya sesi & token) tiap 15 detik saat tab aktif
   syncFromMySQL(refreshAllViews);
-  setInterval(() => syncFromMySQL(refreshAllViews), 3000);
+  setInterval(() => {
+    if (document.hidden) return;
+    syncSessionsForProctor(() => {
+      if (typeof renderProctoring === 'function') renderProctoring();
+      if (typeof renderGrades === 'function') renderGrades();
+      if (typeof renderItemAnalysis === 'function') renderItemAnalysis();
+      if (typeof renderWaliKelasRekap === 'function') renderWaliKelasRekap();
+    });
+  }, 15000);
 });
 
 // ============================================================================

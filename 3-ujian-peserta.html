@@ -166,15 +166,8 @@
       <input type="text" id="loginToken" required placeholder="*****" style="text-transform:uppercase; font-weight:700; letter-spacing:1.5px;">
     </div>
 
-    <div class="alert alert-warn" style="font-size:0.8rem;">
-      <strong>Aturan Keamanan Ketat (V3.3):</strong><br>
-      1. Otomatis masuk mode <strong>Fullscreen</strong>.<br>
-      2. Dilarang keluar fullscreen (ESC), pindah tab, atau membuka aplikasi lain.<br>
-      3. <strong>Maksimal 3x pelanggaran</strong> otomatis mengunci ujian &amp; memblokir akun. Pembukaan blokir wajib menggunakan <strong>Token Baru dari Proktor</strong>.
-    </div>
-
     <button class="btn btn-primary" style="width:100%; padding:0.8rem; font-size:0.95rem;" onclick="startExamSecure()">
-      Masuk Fullscreen &amp; Mulai Ujian
+      Mulai Ujian
     </button>
     <div style="text-align:center; margin-top:1rem;">
       <a href="index.html" style="font-size:0.8rem; color:var(--muted);">&larr; Kembali ke Portal Login Utama</a>
@@ -212,9 +205,7 @@
           <span class="badge badge-blue" style="font-size:0.85rem;">SOAL NO. <span id="qNumLabel">1</span></span>
           <span class="badge badge-gray" id="qTypeLabel">PILIHAN GANDA</span>
         </div>
-        <span style="font-size:0.82rem; color:var(--danger); font-weight:800; background:#fee2e2; padding:4px 10px; border-radius:999px;">
-          <i class="fa-solid fa-triangle-exclamation"></i> Pelanggaran: <span id="violationCounter">0</span>/3
-        </span>
+
       </div>
 
       <div id="mediaContainer" style="margin-bottom:1rem;"></div>
@@ -253,7 +244,7 @@
     <p id="readyStudentSummary" style="font-size: 0.95rem; color: #fbcfe8; margin-bottom: 0.75rem; font-weight: 600;"></p>
     <div id="readySubjectQueueInfo" style="font-size:0.83rem; color:#fde047; background:rgba(0,0,0,0.25); padding:0.65rem 0.9rem; border-radius:10px; margin-bottom:1.1rem;"></div>
     <p style="font-size: 0.86rem; color: #e2e8f0; margin-bottom: 1.4rem; line-height: 1.6;">
-      Tekan tombol di bawah untuk mengunci layar penuh (<strong>Fullscreen</strong>). Perhatian: Pelanggaran maksimal <strong>3 kali</strong>.
+      Tekan tombol di bawah untuk memulai pengerjaan soal ujian dalam mode layar penuh (<strong>Fullscreen</strong>).
     </p>
     <button type="button" class="btn btn-primary" style="width: 100%; padding: 0.95rem; font-size: 1rem; font-weight: 800; box-shadow: 0 4px 15px rgba(219, 39, 119, 0.5);" onclick="confirmEnterFullscreenAndStart()">
       <i class="fa-solid fa-expand" style="margin-right: 0.5rem;"></i> Aktifkan Fullscreen &amp; Mulai Mengerjakan
@@ -421,7 +412,8 @@
 
     document.getElementById('unblockTokenInput').value = '';
     document.getElementById('blockedOverlay').style.display = 'none';
-    document.getElementById('violationCounter').textContent = '0';
+    const vcResetEl = document.getElementById('violationCounter');
+    if (vcResetEl) vcResetEl.textContent = '0';
 
     requestFullScreenMode();
     if (currentStudent && examQuestions.length > 0) {
@@ -482,7 +474,8 @@
 
     document.getElementById('exSubject').textContent = `${db.settings.examTitle} • ${subjectName} (Mapel ${currentSubjectIdx + 1}/${sessionSubjectsQueue.length})`;
     document.getElementById('exStudentInfo').textContent = `${currentStudent.name} (${currentStudent.username} - ${currentStudent.kelas})`;
-    document.getElementById('violationCounter').textContent = sess.violations || 0;
+    const vcLoadEl = document.getElementById('violationCounter');
+    if (vcLoadEl) vcLoadEl.textContent = sess.violations || 0;
 
     renderSessionMapelPills();
     renderNavGrid();
@@ -569,98 +562,31 @@
     startTimers();
     attachSecurityGuards();
 
-    setTimeout(() => {
-      if (isExamRunning && !isExamLocked && !isFullscreenActive()) {
-        document.getElementById('securityReason').textContent =
-          'Browser memerlukan konfirmasi klik Anda untuk mengunci layar penuh (Fullscreen) sebelum mengerjakan soal.';
-        document.getElementById('securityOverlay').style.display = 'flex';
-      }
-    }, 350);
   }
 
   function attachSecurityGuards() {
     if (guardsAttached) return;
     guardsAttached = true;
 
-    document.addEventListener('visibilitychange', () => {
-      if (isExamRunning && !isExamLocked && document.hidden) {
-        triggerViolation('Terdeteksi berpindah tab browser atau menyembunyikan layar ujian!');
-      }
-    });
-
-    window.addEventListener('blur', () => {
-      if (isExamRunning && !isExamLocked) {
-        triggerViolation('Jendela ujian kehilangan fokus (membuka aplikasi lain / split screen)!');
-      }
-    });
-
-    const handleFullscreenExit = () => {
-      if (isExamRunning && !isExamLocked && !isFullscreenActive()) {
-        triggerViolation('Keluar dari mode layar penuh (Fullscreen)!');
-      }
-    };
-    document.addEventListener('fullscreenchange', handleFullscreenExit);
-    document.addEventListener('webkitfullscreenchange', handleFullscreenExit);
-    document.addEventListener('msfullscreenchange', handleFullscreenExit);
-
     document.addEventListener('keydown', (e) => {
       if (!isExamRunning || isExamLocked) return;
       if (
         e.key === 'F12' ||
-        e.key === 'Escape' ||
-        (e.ctrlKey && ['c', 'v', 'x', 'u', 's', 'p', 't', 'n', 'w'].includes(e.key.toLowerCase())) ||
-        (e.altKey && e.key === 'Tab')
+        (e.ctrlKey && ['u', 's', 'p'].includes(e.key.toLowerCase()))
       ) {
         e.preventDefault();
-        triggerViolation('Menggunakan tombol pintas terlarang (' + e.key + ')!');
       }
     });
 
     window.onbeforeunload = function() {
       if (isExamRunning && !isExamLocked) {
-        return 'Ujian sedang berlangsung! Meninggalkan halaman akan dianggap pelanggaran.';
+        return 'Ujian sedang berlangsung! Yakin ingin meninggalkan halaman?';
       }
     };
   }
 
   function triggerViolation(reason) {
-    if (!isExamRunning || isExamLocked || !currentStudent) return;
-    const nowMs = Date.now();
-    if (nowMs - lastViolationAt < 1200) return;
-    lastViolationAt = nowMs;
-
-    const db = getDB();
-    const sess = db.sessions[currentStudent.username];
-    if (!sess) return;
-
-    sess.violations = (sess.violations || 0) + 1;
-    const now = new Date().toTimeString().slice(0, 8);
-    sess.violationLogs = sess.violationLogs || [];
-    sess.violationLogs.push(`[${now}] ${reason}`);
-
-    document.getElementById('violationCounter').textContent = sess.violations;
-
-    const maxViol = 3;
-    if (sess.violations >= maxViol) {
-      sess.status = 'Diblokir';
-      if (!sess.unblockToken) {
-        sess.unblockToken = generateCbtToken(6);
-      }
-      saveDB(db);
-      showBlockedScreen(
-        currentStudent.username,
-        `Pelanggaran ke-${sess.violations}/3: ${reason}. Layar soal telah dikunci otomatis. Masukkan Token Baru dari Proktor untuk membuka blokir.`
-      );
-      return;
-    }
-
-    isExamLocked = true;
-    document.getElementById('examScreen').style.display = 'none';
-    saveDB(db);
-
-    document.getElementById('securityReason').textContent =
-      `${reason} (Pelanggaran ke-${sess.violations} dari maksimal ${maxViol}x)`;
-    document.getElementById('securityOverlay').style.display = 'flex';
+    return;
   }
 
   function reEnterFullscreen() {
